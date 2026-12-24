@@ -16,6 +16,8 @@ node_modules
 coverage
 data
 artifacts
+!packages/db/src/artifacts
+!packages/db/src/artifacts/**
 backups
 design
 PRODUCT_PLAN.md
