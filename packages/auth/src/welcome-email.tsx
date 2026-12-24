@@ -60,22 +60,10 @@ export function welcomeEmail(
           ),
         })}
       </Text>
-      <Text style={stepStyle}>
-        <strong>3. {copy("starTitle")}</strong>
-      </Text>
-      <Text style={{ marginTop: 0 }}>
-        {withNodes(copy("star"), {
-          star: (
-            <Link href="https://github.com/elie222/rakazo" style={linkStyle}>
-              {copy("starLink")}
-            </Link>
-          ),
-        })}
-      </Text>
       <Text style={{ marginTop: "28px" }}>{copy("closing")}</Text>
       <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
-    { src: "https://rakazo.com/email/welcome.jpg", alt: "Rakazo" },
+    { src: "https://rakazo.com/email/welcome.jpg", alt: "Parallax" },
   );
 }

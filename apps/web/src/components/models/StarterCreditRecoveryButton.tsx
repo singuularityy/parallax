@@ -24,7 +24,7 @@ export function StarterCreditRecoveryButton({
         onClick();
       }}
     >
-      <Trans>Try with Rakazo credits</Trans>
+      <Trans>Try with Parallax credits</Trans>
     </Button>
   );
 }

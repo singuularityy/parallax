@@ -49,10 +49,8 @@ it("keeps the focused retry and its companion controls while checking after a fa
   );
   const retry = buttonNamed("Check again");
   const settings = buttonNamed("Open computer settings");
-  const help = host.querySelector("a");
   expect(retry).toBeDefined();
   expect(settings).toBeDefined();
-  expect(help?.textContent).toBe("Setup help");
   retry?.focus();
 
   await act(async () => retry?.click());
@@ -61,7 +59,7 @@ it("keeps the focused retry and its companion controls while checking after a fa
   expect(checking?.getAttribute("aria-disabled")).toBe("true");
   expect(document.activeElement).toBe(retry);
   expect(buttonNamed("Open computer settings")).toBe(settings);
-  expect(host.querySelector("a")).toBe(help);
+  expect(host.querySelector("a")).toBeNull();
   expect(host.querySelector('[role="alert"]')).toBeNull();
   await act(async () => checking?.click());
   expect(me).toHaveBeenCalledTimes(2);

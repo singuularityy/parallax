@@ -1,7 +1,7 @@
-export const SITE_NAME = "Rakazo";
+export const SITE_NAME = "Parallax";
 export const SITE_URL = "https://rakazo.com";
 export const SITE_DESCRIPTION =
-  "Rakazo is the open source Grok Bot alternative. Give each AI bot a job. It works on its own computer, remembers what it learns, and runs on the model you choose.";
+  "Parallax is the open source Grok Bot alternative. Give each AI bot a job. It works on its own computer, remembers what it learns, and runs on the model you choose.";
 
 export const STATUS_URL = "https://rakazo.openstatus.dev/";
 export const APP_URL = "https://app.rakazo.com";

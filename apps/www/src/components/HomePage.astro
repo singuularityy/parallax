@@ -28,7 +28,6 @@ import jocoLogo from "./brand-logos/joco.svg?raw";
 import inboxZeroLogo from "./brand-logos/inboxzero.svg?raw";
 import screenshotOneLogo from "./brand-logos/screenshotone.svg?raw";
 import waybLogo from "./brand-logos/wayb.svg?raw";
-import githubLogo from "./brand-logos/github.svg?raw";
 import draftFantasyLogo from "./brand-logos/draftfantasy.png";
 import {
   HOME_CHANNELS,
@@ -46,13 +45,11 @@ import {
 import {
   DESKTOP_PLATFORMS,
   desktopDownloadHref,
-  githubStarsLabel,
 } from "../github";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { homeStructuredData } from "../structured-data";
 import {
   APP_URL,
-  GITHUB_URL,
   IOS_APP_URL,
   SETUP_PROMPT_URL,
   SITE_URL,
@@ -69,8 +66,7 @@ const availableLanguages = LOCALES.map((supportedLocale) =>
   getHomeCopy(supportedLocale).availableLanguage
 );
 const homeHref = localeHomePath(locale);
-const starsLabel = await githubStarsLabel();
-const setupAgentPrompt = `Set up Rakazo for me. Follow the setup prompt at ${SETUP_PROMPT_URL}`;
+const setupAgentPrompt = `Set up Parallax for me. Follow the setup prompt at ${SETUP_PROMPT_URL}`;
 const desktopPlatforms = DESKTOP_PLATFORMS;
 const PLATFORM_NAMES = { mac: "macOS", windows: "Windows", linux: "Linux" } as const;
 // Official mark colors; the rest are black marks and follow the ink color.
@@ -123,7 +119,7 @@ const structuredData = homeStructuredData({
   ogImageAlt={copy.ogImageAlt}
 >
   <div class="container">
-    <Header locale={locale} copy={copy.nav} starsLabel={starsLabel} homeHref={homeHref} />
+    <Header locale={locale} copy={copy.nav} homeHref={homeHref} />
 
     <main id="main">
       <script is:inline>
@@ -163,7 +159,6 @@ const structuredData = homeStructuredData({
           class="hero__actions"
           copy={copy.hero}
           placement="hero"
-          githubLabel={copy.openSource.starOnGithub}
         />
         <div class="hero__agent-setup">
           <button
@@ -433,17 +428,11 @@ const structuredData = homeStructuredData({
 
       <section id="open-source" class="section">
         <div class="oss-row">
-          <span class="oss-row__mark" aria-hidden="true"><Fragment set:html={githubLogo} /></span>
           <div class="oss-row__text">
             <h2>{copy.openSource.heading}</h2>
             <p>{copy.openSource.copy}</p>
           </div>
           <a class="button button--secondary button--small" href="/docs/self-host/">{copy.openSource.readTheDocs}</a>
-          <a class="button button--secondary button--small oss-row__star" href={GITHUB_URL} target="_blank" rel="noopener" data-attr="open-source-github">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z" /></svg>
-            {copy.openSource.starOnGithub}
-            <span class="oss-row__count">{starsLabel}</span>
-          </a>
         </div>
       </section>
 

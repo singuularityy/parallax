@@ -71,7 +71,7 @@ test("an own-key trial can start a bot with starter credits", async ({ page }, t
   });
   await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
   await signup(page, `starter-${Date.now()}@rakazo.test`, "password12", "Starter");
-  await page.getByRole("button", { name: "Rakazo credits", exact: true }).click();
+  await page.getByRole("button", { name: "Parallax credits", exact: true }).click();
   await captureScreenshot(page, testInfo, "onboarding-starter-credits");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/app\//, { timeout: 20_000 });
@@ -110,7 +110,7 @@ test("an own-key trial can choose monthly credits after using its starter balanc
   });
   await page.route("**/checkout-test", (route) => route.fulfill({ body: "Checkout" }));
   await signup(page, `credits-${Date.now()}@rakazo.test`, "password12", "Credits");
-  const credits = page.getByRole("button", { name: "Rakazo credits", exact: true });
+  const credits = page.getByRole("button", { name: "Parallax credits", exact: true });
   await expect(credits).toBeVisible({ timeout: 20_000 });
   await captureScreenshot(page, testInfo, "onboarding-provider-choices");
   await credits.click();
@@ -148,7 +148,7 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   });
   await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose how to use Parallax" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Plan", exact: true })).toContainText(
     "$12 / month",
   );
@@ -306,7 +306,7 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   await page.goto("/app?plans");
   // The bare route redirects to the first chat and keeps the link's `plans` param.
   await expect(page).toHaveURL(/\/app\/[^/?]+\?plans$/);
-  const plans = page.getByRole("dialog", { name: "Choose how to use Rakazo" });
+  const plans = page.getByRole("dialog", { name: "Choose how to use Parallax" });
   await expect(plans).toBeVisible();
   await expect(plans.getByText("$10 / month", { exact: true })).toBeVisible();
   await expect(
@@ -363,12 +363,12 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   });
   await captureScreenshot(page, testInfo, "billing-use-existing-credits");
   // Switching reloads the page; the URL keeps Billing open to show the result.
-  await existingCredits.getByRole("button", { name: "Use Rakazo credits", exact: true }).click();
+  await existingCredits.getByRole("button", { name: "Use Parallax credits", exact: true }).click();
   const reactivated = page.getByTestId("user-settings");
   await expect(reactivated).toHaveAttribute("data-settings-section", "billing");
   await expect(reactivated.getByText("$12.00", { exact: true })).toBeVisible();
   await expect(
-    reactivated.getByRole("button", { name: "Use Rakazo credits", exact: true }),
+    reactivated.getByRole("button", { name: "Use Parallax credits", exact: true }),
   ).toHaveCount(0);
   expect(purchase).toEqual({ amountCents: 5000, monthly: false });
 });
@@ -396,7 +396,7 @@ test("only the owner can open billing from a canceled plan", async ({ page }, te
   );
   await page.reload();
 
-  const plans = page.getByRole("heading", { name: "Choose how to use Rakazo" });
+  const plans = page.getByRole("heading", { name: "Choose how to use Parallax" });
   const manage = page.getByRole("button", { name: "Manage billing", exact: true });
   await expect(plans).toBeVisible();
   await expect(manage).toBeVisible();
@@ -505,7 +505,7 @@ test("start a bigger own-key plan billed yearly", async ({ page }, testInfo) => 
     page.getByRole("button", { name: "Start 7-day free trial", exact: true }).click(),
   ]);
   // The checkout is mocked, so the paywall returns; waiting lets the reload's requests settle.
-  await expect(page.getByRole("heading", { name: "Choose how to use Rakazo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose how to use Parallax" })).toBeVisible();
   expect(selected).toEqual({ funding: "byok", interval: "year", tier: "pro" });
 });
 

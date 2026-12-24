@@ -51,7 +51,7 @@ export function useSubscriptionSignIn({
 }: SubscriptionSignInOptions) {
   const { t } = useLingui();
   const openingLoginIdRef = useRef<string | null>(null);
-  // The sign-in whose page is open in a sheet below Rakazo; copying its code must not reopen it.
+  // The sign-in whose page is open in a sheet below Parallax; copying its code must not reopen it.
   const [sheetLoginId, setSheetLoginId] = useState<string | null>(null);
   const sheetLoginIdRef = useRef<string | null>(null);
   const showSheet = (loginId: string | null) => {
@@ -104,7 +104,7 @@ export function useSubscriptionSignIn({
     clearFeedback();
     let error = t`Could not copy the code. Try again.`;
     try {
-      // Finish copying while Rakazo is still in the foreground, before switching apps.
+      // Finish copying while Parallax is still in the foreground, before switching apps.
       if (login.mode === "device-code") {
         const copied = await Clipboard.setStringAsync(login.userCode);
         if (!isCurrent(loginId)) return;

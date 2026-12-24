@@ -18,16 +18,6 @@ export function ServerAdminRow({
   const [copied, copy] = useCopyText();
   const info = serverAdminCopy(setup, email);
   const label = <span data-setting-label={t`Server admin`}>{info.title}</span>;
-  const guide = (
-    <a
-      className="text-body-sm underline underline-offset-2"
-      href="https://github.com/elie222/rakazo/blob/main/docs/self-host-accounts.md#server-admin-setup"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Trans>Setup guide</Trans>
-    </a>
-  );
   if (!info.command)
     return (
       <SettingsRow
@@ -37,9 +27,7 @@ export function ServerAdminRow({
             <Link className={buttonVariants({ size: "sm", variant: "secondary" })} to="/admin">
               <Trans>Open admin</Trans>
             </Link>
-          ) : (
-            guide
-          )
+          ) : undefined
         }
       />
     );
@@ -64,7 +52,6 @@ export function ServerAdminRow({
             <Button size="sm" variant="secondary" onClick={() => void copy(command)}>
               {copied ? t`Copied` : t`Copy command`}
             </Button>
-            {guide}
           </div>
         </div>
       ) : null}

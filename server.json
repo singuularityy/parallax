@@ -1,12 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.rakazo/rakazo",
-  "title": "Rakazo",
-  "description": "Send tasks to your Rakazo bots, read their replies, and answer follow-up questions.",
-  "repository": {
-    "url": "https://github.com/elie222/rakazo",
-    "source": "github"
-  },
+  "title": "Parallax",
+  "description": "Send tasks to your Parallax bots, read their replies, and answer follow-up questions.",
   "websiteUrl": "https://rakazo.com/docs/mcp-server/",
   "version": "1.0.0",
   "remotes": [

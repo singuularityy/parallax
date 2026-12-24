@@ -57,15 +57,7 @@ export function DeploymentMessagingSection({
           <Button variant="link" size="sm" className="px-0" onClick={onAdminSetup}>
             <Trans>Server admin settings</Trans>
           </Button>
-        ) : null}{" "}
-        <a
-          className="underline underline-offset-2"
-          href="https://github.com/elie222/rakazo/blob/main/docs/self-host-integrations.md#messaging-apps"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Trans>Self-hosted setup</Trans>
-        </a>
+        ) : null}
       </p>
     </section>
   );

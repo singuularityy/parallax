@@ -88,7 +88,7 @@ describe("extractDeepLinkFromArgv", () => {
 
   it("returns null when no valid deep link is present", () => {
     expect(
-      extractDeepLinkFromArgv(["Rakazo.exe", "--headless", "rakazo://billing", "https://x.test"]),
+      extractDeepLinkFromArgv(["Parallax.exe", "--headless", "rakazo://billing", "https://x.test"]),
     ).toBeNull();
   });
 });
@@ -152,7 +152,7 @@ describe("extractSsoLinkFromArgv", () => {
   it("picks the last valid sign-in return and ignores flags and bot links", () => {
     expect(
       extractSsoLinkFromArgv([
-        "Rakazo.exe",
+        "Parallax.exe",
         "--flag=rakazo://sso?nonce=ignored&returnTo=https%3A%2F%2Frakazo.example",
         "rakazo://app/bot-1",
         "rakazo://sso?nonce=first&returnTo=https%3A%2F%2Frakazo.example",
@@ -164,7 +164,7 @@ describe("extractSsoLinkFromArgv", () => {
       error: null,
       code: null,
     });
-    expect(extractSsoLinkFromArgv(["Rakazo.exe", "rakazo://app/bot-1"])).toBeNull();
+    expect(extractSsoLinkFromArgv(["Parallax.exe", "rakazo://app/bot-1"])).toBeNull();
   });
 });
 
@@ -287,7 +287,7 @@ describe("parseMcpOAuthLink", () => {
       code: null,
     });
     expect(
-      extractMcpOAuthLinkFromArgv(["Rakazo", "rakazo://mcp-oauth?state=desktop-2&code=xyz"]),
+      extractMcpOAuthLinkFromArgv(["Parallax", "rakazo://mcp-oauth?state=desktop-2&code=xyz"]),
     ).toEqual({
       state: "desktop-2",
       code: "xyz",

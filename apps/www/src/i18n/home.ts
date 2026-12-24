@@ -937,7 +937,7 @@ const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [
   },
   {
     quote:
-      "Hermes is good but more complicated setup. Rakazo has better multi agent workflow and simpler to setup",
+      "Hermes is good but more complicated setup. Parallax has better multi agent workflow and simpler to setup",
     attribution: "@notabot_92732",
   },
   {
@@ -953,14 +953,14 @@ const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [
 
 const HOME_COPY: Record<Locale, HomeCopy> = {
   pl: {
-    title: "Rakazo | Otwarta alternatywa dla Grok Bot",
+    title: "Parallax | Otwarta alternatywa dla Grok Bot",
     description:
-      "Rakazo to otwarta alternatywa dla Grok Bot. Daj każdemu botowi AI zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
-    ogImageAlt: "Rakazo. Twój zespół AI na Twoim komputerze, z Twoimi kluczami i modelem.",
+      "Parallax to otwarta alternatywa dla Grok Bot. Daj każdemu botowi AI zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
+    ogImageAlt: "Parallax. Twój zespół AI na Twoim komputerze, z Twoimi kluczami i modelem.",
     availableLanguage: "Polish",
     skipToContent: "Przejdź do treści",
     nav: {
-      home: "Strona główna Rakazo",
+      home: "Strona główna Parallax",
       primary: "Nawigacja główna",
       menu: "Menu",
       docs: "Dokumentacja",
@@ -995,7 +995,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Na własnym serwerze",
-      copy: "Uruchom Rakazo na swoim komputerze i wybierz modele dla swoich botów.",
+      copy: "Uruchom Parallax na swoim komputerze i wybierz modele dla swoich botów.",
     },
     platforms: {
       heading: "Gdziekolwiek jesteś",
@@ -1083,7 +1083,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Czy mogę używać subskrypcji Claude Pro/Max lub ChatGPT Plus/Pro?",
           answer:
-            "Tak. W ustawieniach modeli Rakazo zaloguj się planem Claude Pro lub Max albo odpowiednim planem ChatGPT. Możesz też połączyć klucz API. Szczegóły opisano na stronie Model subscriptions w dokumentacji.",
+            "Tak. W ustawieniach modeli Parallax zaloguj się planem Claude Pro lub Max albo odpowiednim planem ChatGPT. Możesz też połączyć klucz API. Szczegóły opisano na stronie Model subscriptions w dokumentacji.",
         },
         {
           question: "Czy mogę uruchomić model lokalnie?",
@@ -1099,7 +1099,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Otwarty kod źródłowy",
-      copy: "Apache-2.0, bezpłatne także do użytku komercyjnego. Uruchom na własnym komputerze lub serwerze.",
+      copy: "bezpłatne także do użytku komercyjnego. Uruchom na własnym komputerze lub serwerze.",
       starOnGithub: "Dodaj gwiazdkę na GitHubie",
       readTheDocs: "Przeczytaj dokumentację",
       cloudTitle: "Chmura",
@@ -1140,13 +1140,13 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   en: {
-    title: "Rakazo | Open source Grok Bot alternative",
+    title: "Parallax | Open source Grok Bot alternative",
     description: SITE_DESCRIPTION,
-    ogImageAlt: "Rakazo. AI teammates you actually own. Your keys, your model, your machine.",
+    ogImageAlt: "Parallax. AI teammates you actually own. Your keys, your model, your machine.",
     availableLanguage: "English",
     skipToContent: "Skip to content",
     nav: {
-      home: "Rakazo home",
+      home: "Parallax home",
       primary: "Primary",
       menu: "Menu",
       docs: "Docs",
@@ -1181,7 +1181,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Run Rakazo on your own computer or server, with any model.",
+      copy: "Run Parallax on your own computer or server, with any model.",
     },
     platforms: {
       heading: "Wherever you are",
@@ -1281,7 +1281,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0, free for commercial use. Run it on your own computer or server.",
+      copy: "free for commercial use. Run it on your own computer or server.",
       starOnGithub: "Star on GitHub",
       readTheDocs: "Read the docs",
       cloudTitle: "Cloud",
@@ -1322,15 +1322,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   de: {
-    title: "Rakazo | Open-Source-Alternative zu Grok Bot",
+    title: "Parallax | Open-Source-Alternative zu Grok Bot",
     description:
-      "Rakazo ist die Open-Source-Alternative zu Grok Bot. Gib jedem KI-Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
+      "Parallax ist die Open-Source-Alternative zu Grok Bot. Gib jedem KI-Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
     ogImageAlt:
-      "Rakazo. KI-Teamkollegen, die dir wirklich gehören. Deine Keys, dein Modell, deine Maschine.",
+      "Parallax. KI-Teamkollegen, die dir wirklich gehören. Deine Keys, dein Modell, deine Maschine.",
     availableLanguage: "German",
     skipToContent: "Zum Inhalt springen",
     nav: {
-      home: "Rakazo-Startseite",
+      home: "Parallax-Startseite",
       primary: "Hauptnavigation",
       menu: "Menü",
       docs: "Docs",
@@ -1365,7 +1365,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Betreibe Rakazo auf deinem eigenen Computer oder Server, mit jedem Modell.",
+      copy: "Betreibe Parallax auf deinem eigenen Computer oder Server, mit jedem Modell.",
     },
     platforms: {
       heading: "Überall, wo du bist",
@@ -1453,7 +1453,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Kann ich mein Claude Pro/Max- oder ChatGPT Plus/Pro-Abo nutzen?",
           answer:
-            "Ja. Melde dich in den Modelleinstellungen von Rakazo mit deinem Claude Pro- oder Max-Plan oder einem passenden ChatGPT-Plan an. Du kannst auch einen API-Schlüssel verbinden. Details findest du unter Model subscriptions in der Dokumentation.",
+            "Ja. Melde dich in den Modelleinstellungen von Parallax mit deinem Claude Pro- oder Max-Plan oder einem passenden ChatGPT-Plan an. Du kannst auch einen API-Schlüssel verbinden. Details findest du unter Model subscriptions in der Dokumentation.",
         },
         {
           question: "Kann ich ein lokales Modell nutzen?",
@@ -1469,7 +1469,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open Source",
-      copy: "Apache-2.0, auch kommerziell kostenlos nutzbar. Betreibe es auf deinem eigenen Computer oder Server.",
+      copy: "auch kommerziell kostenlos nutzbar. Betreibe es auf deinem eigenen Computer oder Server.",
       starOnGithub: "Auf GitHub mit Stern markieren",
       readTheDocs: "Docs lesen",
       cloudTitle: "Cloud",
@@ -1510,14 +1510,14 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ko: {
-    title: "Rakazo | 오픈소스 Grok Bot 대안",
+    title: "Parallax | 오픈소스 Grok Bot 대안",
     description:
-      "Rakazo는 오픈소스 Grok Bot 대안입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
-    ogImageAlt: "Rakazo. 진짜로 내 것인 AI 팀원. 키, 모델, 머신, 모두 당신 것.",
+      "Parallax는 오픈소스 Grok Bot 대안입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
+    ogImageAlt: "Parallax. 진짜로 내 것인 AI 팀원. 키, 모델, 머신, 모두 당신 것.",
     availableLanguage: "Korean",
     skipToContent: "본문으로 건너뛰기",
     nav: {
-      home: "Rakazo 홈",
+      home: "Parallax 홈",
       primary: "주 메뉴",
       menu: "메뉴",
       docs: "Docs",
@@ -1552,7 +1552,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "셀프 호스트",
-      copy: "내 컴퓨터나 서버에서 원하는 모델로 Rakazo를 실행하세요.",
+      copy: "내 컴퓨터나 서버에서 원하는 모델로 Parallax를 실행하세요.",
     },
     platforms: {
       heading: "어디서든",
@@ -1640,7 +1640,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max 또는 ChatGPT Plus/Pro 구독을 쓸 수 있나요?",
           answer:
-            "네. Rakazo의 모델 설정에서 Claude Pro 또는 Max 요금제나 해당 ChatGPT 요금제로 로그인하세요. API 키를 연결해도 됩니다. 자세한 내용은 문서의 Model subscriptions를 확인하세요.",
+            "네. Parallax의 모델 설정에서 Claude Pro 또는 Max 요금제나 해당 ChatGPT 요금제로 로그인하세요. API 키를 연결해도 됩니다. 자세한 내용은 문서의 Model subscriptions를 확인하세요.",
         },
         {
           question: "로컬 모델을 쓸 수 있나요?",
@@ -1656,7 +1656,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "오픈소스",
-      copy: "Apache-2.0이며 상업적 용도로도 무료입니다. 내 컴퓨터나 서버에서 직접 실행하세요.",
+      copy: "상업적 용도로도 무료입니다. 내 컴퓨터나 서버에서 직접 실행하세요.",
       starOnGithub: "GitHub에서 Star",
       readTheDocs: "문서 읽기",
       cloudTitle: "Cloud",
@@ -1697,14 +1697,14 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   zh: {
-    title: "Rakazo | 开源 Grok Bot 替代品",
+    title: "Parallax | 开源 Grok Bot 替代品",
     description:
-      "Rakazo 是开源的 Grok Bot 替代品。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
-    ogImageAlt: "Rakazo：真正属于你的 AI 队友。密钥、模型、机器，都归你所有。",
+      "Parallax 是开源的 Grok Bot 替代品。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
+    ogImageAlt: "Parallax：真正属于你的 AI 队友。密钥、模型、机器，都归你所有。",
     availableLanguage: "Chinese",
     skipToContent: "跳到主要内容",
     nav: {
-      home: "Rakazo 首页",
+      home: "Parallax 首页",
       primary: "主导航",
       menu: "菜单",
       docs: "文档",
@@ -1739,7 +1739,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "自托管",
-      copy: "在你自己的电脑或服务器上运行 Rakazo，模型随你选。",
+      copy: "在你自己的电脑或服务器上运行 Parallax，模型随你选。",
     },
     platforms: {
       heading: "随时随地",
@@ -1818,7 +1818,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 订阅吗？",
           answer:
-            "可以。在 Rakazo 的模型设置中，用你的 Claude Pro 或 Max 套餐，或符合条件的 ChatGPT 套餐登录。你也可以连接 API 密钥。详情见文档中的 Model subscriptions。",
+            "可以。在 Parallax 的模型设置中，用你的 Claude Pro 或 Max 套餐，或符合条件的 ChatGPT 套餐登录。你也可以连接 API 密钥。详情见文档中的 Model subscriptions。",
         },
         {
           question: "可以用本地模型吗？",
@@ -1833,7 +1833,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "开源",
-      copy: "Apache-2.0，可免费商用。可在你自己的电脑或服务器上运行。",
+      copy: "可免费商用。可在你自己的电脑或服务器上运行。",
       starOnGithub: "在 GitHub 上点星",
       readTheDocs: "阅读文档",
       cloudTitle: "云端",
@@ -1874,15 +1874,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ja: {
-    title: "Rakazo | オープンソースの Grok Bot 代替ツール",
+    title: "Parallax | オープンソースの Grok Bot 代替ツール",
     description:
-      "Rakazo はオープンソースの Grok Bot 代替ツールです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
+      "Parallax はオープンソースの Grok Bot 代替ツールです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
     ogImageAlt:
-      "Rakazo。本当に自分のものにできる AI チームメイト。キーもモデルもマシンも、すべてあなたのもの。",
+      "Parallax。本当に自分のものにできる AI チームメイト。キーもモデルもマシンも、すべてあなたのもの。",
     availableLanguage: "Japanese",
     skipToContent: "本文へスキップ",
     nav: {
-      home: "Rakazo ホーム",
+      home: "Parallax ホーム",
       primary: "メインナビゲーション",
       menu: "メニュー",
       docs: "ドキュメント",
@@ -1917,7 +1917,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "セルフホスト",
-      copy: "自分のパソコンやサーバーで、好きなモデルを使って Rakazo を動かせます。",
+      copy: "自分のパソコンやサーバーで、好きなモデルを使って Parallax を動かせます。",
     },
     platforms: {
       heading: "どこにいても",
@@ -2005,7 +2005,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max や ChatGPT Plus/Pro のサブスクリプションを使えますか？",
           answer:
-            "はい。Rakazo のモデル設定で、Claude Pro または Max のプラン、あるいは対象の ChatGPT プランでサインインしてください。API キーを接続することもできます。詳しくはドキュメントの Model subscriptions をご覧ください。",
+            "はい。Parallax のモデル設定で、Claude Pro または Max のプラン、あるいは対象の ChatGPT プランでサインインしてください。API キーを接続することもできます。詳しくはドキュメントの Model subscriptions をご覧ください。",
         },
         {
           question: "ローカルモデルを使えますか？",
@@ -2021,7 +2021,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "オープンソース",
-      copy: "Apache-2.0 で商用利用も無料。自分のコンピューターやサーバーで動かせます。",
+      copy: "商用利用も無料。自分のコンピューターやサーバーで動かせます。",
       starOnGithub: "GitHub で Star する",
       readTheDocs: "ドキュメントを読む",
       cloudTitle: "クラウド",
@@ -2062,15 +2062,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   es: {
-    title: "Rakazo | Alternativa de código abierto a Grok Bot",
+    title: "Parallax | Alternativa de código abierto a Grok Bot",
     description:
-      "Rakazo es la alternativa de código abierto a Grok Bot. Dale un trabajo a cada bot de IA. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
+      "Parallax es la alternativa de código abierto a Grok Bot. Dale un trabajo a cada bot de IA. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
     ogImageAlt:
-      "Rakazo. Compañeros de IA que de verdad son tuyos. Tus claves, tu modelo, tu máquina.",
+      "Parallax. Compañeros de IA que de verdad son tuyos. Tus claves, tu modelo, tu máquina.",
     availableLanguage: "Spanish",
     skipToContent: "Saltar al contenido",
     nav: {
-      home: "Inicio de Rakazo",
+      home: "Inicio de Parallax",
       primary: "Navegación principal",
       menu: "Menú",
       docs: "Documentación",
@@ -2105,7 +2105,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Autoalojado",
-      copy: "Ejecuta Rakazo en tu propio ordenador o servidor, con el modelo que quieras.",
+      copy: "Ejecuta Parallax en tu propio ordenador o servidor, con el modelo que quieras.",
     },
     platforms: {
       heading: "Dondequiera que estés",
@@ -2193,7 +2193,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "¿Puedo usar mi suscripción a Claude Pro/Max o ChatGPT Plus/Pro?",
           answer:
-            "Sí. En la configuración de modelos de Rakazo, inicia sesión con tu plan Claude Pro o Max, o con un plan compatible de ChatGPT. También puedes conectar una clave de API. Consulta Model subscriptions en la documentación para más detalles.",
+            "Sí. En la configuración de modelos de Parallax, inicia sesión con tu plan Claude Pro o Max, o con un plan compatible de ChatGPT. También puedes conectar una clave de API. Consulta Model subscriptions en la documentación para más detalles.",
         },
         {
           question: "¿Puedo usar un modelo local?",
@@ -2209,7 +2209,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Código abierto",
-      copy: "Apache-2.0, gratis también para uso comercial. Ejecútalo en tu propia computadora o servidor.",
+      copy: "gratis también para uso comercial. Ejecútalo en tu propia computadora o servidor.",
       starOnGithub: "Dar una estrella en GitHub",
       readTheDocs: "Leer la documentación",
       cloudTitle: "Cloud",
@@ -2250,15 +2250,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   fr: {
-    title: "Rakazo | Alternative open source à Grok Bot",
+    title: "Parallax | Alternative open source à Grok Bot",
     description:
-      "Rakazo est l’alternative open source à Grok Bot. Confiez une mission à chaque bot IA. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
+      "Parallax est l’alternative open source à Grok Bot. Confiez une mission à chaque bot IA. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
     ogImageAlt:
-      "Rakazo. Des coéquipiers IA qui vous appartiennent vraiment. Vos clés, votre modèle, votre machine.",
+      "Parallax. Des coéquipiers IA qui vous appartiennent vraiment. Vos clés, votre modèle, votre machine.",
     availableLanguage: "French",
     skipToContent: "Aller au contenu",
     nav: {
-      home: "Accueil Rakazo",
+      home: "Accueil Parallax",
       primary: "Navigation principale",
       menu: "Menu",
       docs: "Documentation",
@@ -2293,7 +2293,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Auto-hébergé",
-      copy: "Exécutez Rakazo sur votre propre ordinateur ou serveur, avec le modèle de votre choix.",
+      copy: "Exécutez Parallax sur votre propre ordinateur ou serveur, avec le modèle de votre choix.",
     },
     platforms: {
       heading: "Où que vous soyez",
@@ -2381,7 +2381,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Puis-je utiliser mon abonnement Claude Pro/Max ou ChatGPT Plus/Pro ?",
           answer:
-            "Oui. Dans les réglages des modèles de Rakazo, connectez-vous avec votre offre Claude Pro ou Max, ou avec une offre ChatGPT éligible. Vous pouvez aussi connecter une clé API. Consultez Model subscriptions dans la documentation pour en savoir plus.",
+            "Oui. Dans les réglages des modèles de Parallax, connectez-vous avec votre offre Claude Pro ou Max, ou avec une offre ChatGPT éligible. Vous pouvez aussi connecter une clé API. Consultez Model subscriptions dans la documentation pour en savoir plus.",
         },
         {
           question: "Puis-je utiliser un modèle local ?",
@@ -2397,7 +2397,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0, gratuit y compris pour un usage commercial. Faites-le tourner sur votre propre ordinateur ou serveur.",
+      copy: "gratuit y compris pour un usage commercial. Faites-le tourner sur votre propre ordinateur ou serveur.",
       starOnGithub: "Ajouter une étoile sur GitHub",
       readTheDocs: "Lire la documentation",
       cloudTitle: "Cloud",
@@ -2438,15 +2438,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   "pt-br": {
-    title: "Rakazo | Alternativa de código aberto ao Grok Bot",
+    title: "Parallax | Alternativa de código aberto ao Grok Bot",
     description:
-      "Rakazo é a alternativa de código aberto ao Grok Bot. Dê um trabalho a cada bot de IA. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
+      "Parallax é a alternativa de código aberto ao Grok Bot. Dê um trabalho a cada bot de IA. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
     ogImageAlt:
-      "Rakazo. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
+      "Parallax. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
     availableLanguage: "Portuguese",
     skipToContent: "Pular para o conteúdo",
     nav: {
-      home: "Página inicial do Rakazo",
+      home: "Página inicial do Parallax",
       primary: "Navegação principal",
       menu: "Menu",
       docs: "Documentação",
@@ -2481,7 +2481,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Auto-hospedado",
-      copy: "Rode o Rakazo no seu computador ou servidor, com o modelo que quiser.",
+      copy: "Rode o Parallax no seu computador ou servidor, com o modelo que quiser.",
     },
     platforms: {
       heading: "Onde você estiver",
@@ -2569,7 +2569,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Posso usar minha assinatura do Claude Pro/Max ou ChatGPT Plus/Pro?",
           answer:
-            "Sim. Nas configurações de modelos do Rakazo, entre com seu plano Claude Pro ou Max ou com um plano elegível do ChatGPT. Você também pode conectar uma chave de API. Veja Model subscriptions na documentação para mais detalhes.",
+            "Sim. Nas configurações de modelos do Parallax, entre com seu plano Claude Pro ou Max ou com um plano elegível do ChatGPT. Você também pode conectar uma chave de API. Veja Model subscriptions na documentação para mais detalhes.",
         },
         {
           question: "Posso usar um modelo local?",
@@ -2585,7 +2585,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Código aberto",
-      copy: "Apache-2.0, gratuito inclusive para uso comercial. Rode no seu próprio computador ou servidor.",
+      copy: "gratuito inclusive para uso comercial. Rode no seu próprio computador ou servidor.",
       starOnGithub: "Dar estrela no GitHub",
       readTheDocs: "Ler a documentação",
       cloudTitle: "Cloud",
@@ -2626,15 +2626,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   nl: {
-    title: "Rakazo | Open source alternatief voor Grok Bot",
+    title: "Parallax | Open source alternatief voor Grok Bot",
     description:
-      "Rakazo is het open source alternatief voor Grok Bot. Geef elke AI-bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
+      "Parallax is het open source alternatief voor Grok Bot. Geef elke AI-bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
     ogImageAlt:
-      "Rakazo. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
+      "Parallax. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
     availableLanguage: "Dutch",
     skipToContent: "Naar inhoud springen",
     nav: {
-      home: "Rakazo-startpagina",
+      home: "Parallax-startpagina",
       primary: "Hoofdnavigatie",
       menu: "Menu",
       docs: "Docs",
@@ -2669,7 +2669,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Zelf gehost",
-      copy: "Draai Rakazo op je eigen computer of server, met elk model.",
+      copy: "Draai Parallax op je eigen computer of server, met elk model.",
     },
     platforms: {
       heading: "Waar je ook bent",
@@ -2757,7 +2757,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Kan ik mijn Claude Pro/Max- of ChatGPT Plus/Pro-abonnement gebruiken?",
           answer:
-            "Ja. Log in via de modelinstellingen van Rakazo met je Claude Pro- of Max-abonnement, of met een geschikt ChatGPT-abonnement. Je kunt ook een API-sleutel koppelen. Zie Model subscriptions in de documentatie voor details.",
+            "Ja. Log in via de modelinstellingen van Parallax met je Claude Pro- of Max-abonnement, of met een geschikt ChatGPT-abonnement. Je kunt ook een API-sleutel koppelen. Zie Model subscriptions in de documentatie voor details.",
         },
         {
           question: "Kan ik een lokaal model draaien?",
@@ -2773,7 +2773,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0, ook gratis voor commercieel gebruik. Draai het op je eigen computer of server.",
+      copy: "ook gratis voor commercieel gebruik. Draai het op je eigen computer of server.",
       starOnGithub: "Ster geven op GitHub",
       readTheDocs: "Lees de docs",
       cloudTitle: "Cloud",
@@ -2814,15 +2814,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   ru: {
-    title: "Rakazo | Альтернатива Grok Bot с открытым исходным кодом",
+    title: "Parallax | Альтернатива Grok Bot с открытым исходным кодом",
     description:
-      "Rakazo: альтернатива Grok Bot с открытым исходным кодом. Дайте каждому ИИ-боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
+      "Parallax: альтернатива Grok Bot с открытым исходным кодом. Дайте каждому ИИ-боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
     ogImageAlt:
-      "Rakazo. ИИ-коллеги, которые действительно принадлежат вам. Ваши ключи, ваша модель, ваш компьютер.",
+      "Parallax. ИИ-коллеги, которые действительно принадлежат вам. Ваши ключи, ваша модель, ваш компьютер.",
     availableLanguage: "Russian",
     skipToContent: "Перейти к содержимому",
     nav: {
-      home: "Главная Rakazo",
+      home: "Главная Parallax",
       primary: "Основная навигация",
       menu: "Меню",
       docs: "Документация",
@@ -2857,7 +2857,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "На своём сервере",
-      copy: "Запускайте Rakazo на своём компьютере или сервере с любой моделью.",
+      copy: "Запускайте Parallax на своём компьютере или сервере с любой моделью.",
     },
     platforms: {
       heading: "Где бы вы ни были",
@@ -2945,7 +2945,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Можно ли использовать подписку Claude Pro/Max или ChatGPT Plus/Pro?",
           answer:
-            "Да. В настройках моделей Rakazo войдите с тарифом Claude Pro или Max либо с подходящим тарифом ChatGPT. Можно также подключить API-ключ. Подробности см. на странице Model subscriptions в документации.",
+            "Да. В настройках моделей Parallax войдите с тарифом Claude Pro или Max либо с подходящим тарифом ChatGPT. Можно также подключить API-ключ. Подробности см. на странице Model subscriptions в документации.",
         },
         {
           question: "Можно ли запустить локальную модель?",
@@ -2961,7 +2961,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Открытый исходный код",
-      copy: "Apache-2.0, бесплатно в том числе для коммерческого использования. Запускайте на своём компьютере или сервере.",
+      copy: "бесплатно в том числе для коммерческого использования. Запускайте на своём компьютере или сервере.",
       starOnGithub: "Поставить звезду на GitHub",
       readTheDocs: "Читать документацию",
       cloudTitle: "Облако",
@@ -3002,15 +3002,15 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   tr: {
-    title: "Rakazo | Açık kaynaklı Grok Bot alternatifi",
+    title: "Parallax | Açık kaynaklı Grok Bot alternatifi",
     description:
-      "Rakazo, açık kaynaklı Grok Bot alternatifidir. Her yapay zekâ botuna bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
+      "Parallax, açık kaynaklı Grok Bot alternatifidir. Her yapay zekâ botuna bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
     ogImageAlt:
-      "Rakazo. Gerçekten size ait yapay zekâ ekip arkadaşları. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
+      "Parallax. Gerçekten size ait yapay zekâ ekip arkadaşları. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
     availableLanguage: "Turkish",
     skipToContent: "İçeriğe geç",
     nav: {
-      home: "Rakazo ana sayfa",
+      home: "Parallax ana sayfa",
       primary: "Ana menü",
       menu: "Menü",
       docs: "Belgeler",
@@ -3046,7 +3046,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Kendi sunucunuzda",
-      copy: "Rakazo'yu kendi bilgisayarınızda veya sunucunuzda, istediğiniz modelle çalıştırın.",
+      copy: "Parallax'yu kendi bilgisayarınızda veya sunucunuzda, istediğiniz modelle çalıştırın.",
     },
     platforms: {
       heading: "Nerede olursanız olun",
@@ -3134,7 +3134,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max veya ChatGPT Plus/Pro aboneliğimi kullanabilir miyim?",
           answer:
-            "Evet. Rakazo'nun model ayarlarında Claude Pro veya Max planınızla ya da uygun bir ChatGPT planıyla giriş yapın. Bir API anahtarı da bağlayabilirsiniz. Ayrıntılar için belgelerdeki Model subscriptions sayfasına bakın.",
+            "Evet. Parallax'nun model ayarlarında Claude Pro veya Max planınızla ya da uygun bir ChatGPT planıyla giriş yapın. Bir API anahtarı da bağlayabilirsiniz. Ayrıntılar için belgelerdeki Model subscriptions sayfasına bakın.",
         },
         {
           question: "Yerel bir model çalıştırabilir miyim?",
@@ -3150,7 +3150,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Açık kaynak",
-      copy: "Apache-2.0, ticari kullanım için de ücretsiz. Kendi bilgisayarınızda veya sunucunuzda çalıştırın.",
+      copy: "ticari kullanım için de ücretsiz. Kendi bilgisayarınızda veya sunucunuzda çalıştırın.",
       starOnGithub: "GitHub'da yıldız verin",
       readTheDocs: "Belgeleri okuyun",
       cloudTitle: "Bulut",
@@ -3191,14 +3191,14 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   he: {
-    title: "Rakazo | חלופת קוד פתוח ל-Grok Bot",
+    title: "Parallax | חלופת קוד פתוח ל-Grok Bot",
     description:
-      "Rakazo היא חלופת קוד פתוח ל-Grok Bot. נותנים לכל בוט AI משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
-    ogImageAlt: "Rakazo. עמיתי AI ששייכים לך באמת. המפתחות שלך, המודל שלך, המכונה שלך.",
+      "Parallax היא חלופת קוד פתוח ל-Grok Bot. נותנים לכל בוט AI משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
+    ogImageAlt: "Parallax. עמיתי AI ששייכים לך באמת. המפתחות שלך, המודל שלך, המכונה שלך.",
     availableLanguage: "Hebrew",
     skipToContent: "דילוג לתוכן",
     nav: {
-      home: "דף הבית של Rakazo",
+      home: "דף הבית של Parallax",
       primary: "ניווט ראשי",
       menu: "תפריט",
       docs: "תיעוד",
@@ -3233,7 +3233,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "באירוח עצמי",
-      copy: "מריצים את Rakazo על המחשב או השרת שלך, עם כל מודל.",
+      copy: "מריצים את Parallax על המחשב או השרת שלך, עם כל מודל.",
     },
     platforms: {
       heading: "בכל מקום",
@@ -3318,7 +3318,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "אפשר להשתמש במנוי Claude Pro/Max או ChatGPT Plus/Pro שלי?",
           answer:
-            "כן. בהגדרות המודלים של Rakazo, התחברו עם תוכנית Claude Pro או Max, או עם תוכנית ChatGPT מתאימה. אפשר גם לחבר מפתח API. לפרטים, ראו את Model subscriptions בתיעוד.",
+            "כן. בהגדרות המודלים של Parallax, התחברו עם תוכנית Claude Pro או Max, או עם תוכנית ChatGPT מתאימה. אפשר גם לחבר מפתח API. לפרטים, ראו את Model subscriptions בתיעוד.",
         },
         {
           question: "אפשר להריץ מודל מקומי?",
@@ -3334,7 +3334,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "קוד פתוח",
-      copy: "Apache-2.0, חינם גם לשימוש מסחרי. אפשר להריץ אותו על המחשב או השרת שלך.",
+      copy: "חינם גם לשימוש מסחרי. אפשר להריץ אותו על המחשב או השרת שלך.",
       starOnGithub: "סימון בכוכב ב-GitHub",
       readTheDocs: "לקריאת התיעוד",
       cloudTitle: "ענן",
@@ -3375,14 +3375,14 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   hi: {
-    title: "Rakazo | Grok Bot का ओपन सोर्स विकल्प",
+    title: "Parallax | Grok Bot का ओपन सोर्स विकल्प",
     description:
-      "Rakazo, Grok Bot का ओपन सोर्स विकल्प है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
-    ogImageAlt: "Rakazo. ऐसे AI साथी जो सच में आपके अपने हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
+      "Parallax, Grok Bot का ओपन सोर्स विकल्प है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
+    ogImageAlt: "Parallax. ऐसे AI साथी जो सच में आपके अपने हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
     availableLanguage: "Hindi",
     skipToContent: "सामग्री पर जाएं",
     nav: {
-      home: "Rakazo होम",
+      home: "Parallax होम",
       primary: "मुख्य नेविगेशन",
       menu: "मेनू",
       docs: "दस्तावेज़",
@@ -3417,7 +3417,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "सेल्फ़-होस्टेड",
-      copy: "Rakazo को अपने कंप्यूटर या सर्वर पर, किसी भी मॉडल के साथ चलाएँ।",
+      copy: "Parallax को अपने कंप्यूटर या सर्वर पर, किसी भी मॉडल के साथ चलाएँ।",
     },
     platforms: {
       heading: "आप जहां भी हों",
@@ -3502,7 +3502,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "क्या मेरा Claude Pro/Max या ChatGPT Plus/Pro सब्सक्रिप्शन इस्तेमाल हो सकता है?",
           answer:
-            "हाँ। Rakazo की मॉडल सेटिंग्स में अपने Claude Pro या Max प्लान, या किसी योग्य ChatGPT प्लान से साइन इन करें। आप API कुंजी भी जोड़ सकते हैं। विवरण के लिए डॉक्स में Model subscriptions देखें।",
+            "हाँ। Parallax की मॉडल सेटिंग्स में अपने Claude Pro या Max प्लान, या किसी योग्य ChatGPT प्लान से साइन इन करें। आप API कुंजी भी जोड़ सकते हैं। विवरण के लिए डॉक्स में Model subscriptions देखें।",
         },
         {
           question: "क्या लोकल मॉडल चलाया जा सकता है?",
@@ -3518,7 +3518,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "ओपन सोर्स",
-      copy: "Apache-2.0, व्यावसायिक उपयोग के लिए भी मुफ़्त। इसे अपने कंप्यूटर या सर्वर पर चलाएँ।",
+      copy: "व्यावसायिक उपयोग के लिए भी मुफ़्त। इसे अपने कंप्यूटर या सर्वर पर चलाएँ।",
       starOnGithub: "GitHub पर स्टार करें",
       readTheDocs: "दस्तावेज़ पढ़ें",
       cloudTitle: "क्लाउड",
@@ -3559,14 +3559,14 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
   },
   "zh-tw": {
-    title: "Rakazo | 開源 Grok Bot 替代方案",
+    title: "Parallax | 開源 Grok Bot 替代方案",
     description:
-      "Rakazo 是開源的 Grok Bot 替代方案。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
-    ogImageAlt: "Rakazo：真正屬於你的 AI 隊友。金鑰、模型、機器，全都屬於你。",
+      "Parallax 是開源的 Grok Bot 替代方案。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
+    ogImageAlt: "Parallax：真正屬於你的 AI 隊友。金鑰、模型、機器，全都屬於你。",
     availableLanguage: "Chinese (Traditional)",
     skipToContent: "跳至主要內容",
     nav: {
-      home: "Rakazo 首頁",
+      home: "Parallax 首頁",
       primary: "主要導覽",
       menu: "選單",
       docs: "說明文件",
@@ -3601,7 +3601,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "自行託管",
-      copy: "在你自己的電腦或伺服器上執行 Rakazo，模型由你選。",
+      copy: "在你自己的電腦或伺服器上執行 Parallax，模型由你選。",
     },
     platforms: {
       heading: "隨時隨地",
@@ -3680,7 +3680,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 訂閱嗎？",
           answer:
-            "可以。在 Rakazo 的模型設定中，以你的 Claude Pro 或 Max 方案，或符合資格的 ChatGPT 方案登入。你也可以連接 API 金鑰。詳情請見文件中的 Model subscriptions。",
+            "可以。在 Parallax 的模型設定中，以你的 Claude Pro 或 Max 方案，或符合資格的 ChatGPT 方案登入。你也可以連接 API 金鑰。詳情請見文件中的 Model subscriptions。",
         },
         {
           question: "可以執行本機模型嗎？",
@@ -3695,7 +3695,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "開源",
-      copy: "Apache-2.0，可免費商用。可在你自己的電腦或伺服器上執行。",
+      copy: "可免費商用。可在你自己的電腦或伺服器上執行。",
       starOnGithub: "在 GitHub 上加星號",
       readTheDocs: "閱讀說明文件",
       cloudTitle: "雲端",

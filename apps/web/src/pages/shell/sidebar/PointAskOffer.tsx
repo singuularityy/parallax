@@ -199,12 +199,12 @@ function Offer({
               <DialogDescription>
                 {permission === "screen" ? (
                   <Trans>
-                    Let Rakazo include a picture when you select an area. You can still pick text
+                    Let Parallax include a picture when you select an area. You can still pick text
                     without this permission.
                   </Trans>
                 ) : (
                   <Trans>
-                    Allow Rakazo to identify the text and controls you point to in other apps.
+                    Allow Parallax to identify the text and controls you point to in other apps.
                   </Trans>
                 )}
               </DialogDescription>

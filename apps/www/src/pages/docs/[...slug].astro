@@ -7,7 +7,6 @@ import Header from "../../components/Header.astro";
 import { DOCS_PAGES, DOCS_PATH, DOCS_SLUGS, docsPath } from "../../docs";
 import { githubStarsLabel } from "../../github";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { GITHUB_URL } from "../../site";
 
 interface Props {
   entry: CollectionEntry<"docs">;
@@ -37,8 +36,8 @@ const markdownPath = currentPath === DOCS_PATH ? "/docs.md" : `${currentPath.sli
 ---
 
 <BaseLayout
-  title={`${title} | Rakazo docs`}
-  description={entry.data.description ?? `${title} in the Rakazo documentation.`}
+  title={`${title} | Parallax docs`}
+  description={entry.data.description ?? `${title} in the Parallax documentation.`}
   markdownAlternate={markdownPath}
 >
   {
@@ -125,9 +124,6 @@ const markdownPath = currentPath === DOCS_PATH ? "/docs.md" : `${currentPath.sli
       }
       <div class="docs-toc__links">
         <a href={markdownPath}>View as Markdown</a>
-        <a href={`${GITHUB_URL}/edit/main/docs/${entry.id}.md`} target="_blank" rel="noopener">
-          Edit on GitHub
-        </a>
       </div>
     </aside>
   </div>

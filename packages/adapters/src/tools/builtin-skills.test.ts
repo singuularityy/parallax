@@ -8,9 +8,9 @@ const publishedSlugs = [
 ].map((match) => match[1]);
 const CHANGELOG_URL = "https://rakazo.com/changelog.md";
 
-describe("Rakazo skill", () => {
+describe("Parallax skill", () => {
   it("links only to published docs pages", () => {
-    const skill = BUILTIN_AGENT_SKILLS.find((s) => s.name === "Rakazo")!;
+    const skill = BUILTIN_AGENT_SKILLS.find((s) => s.name === "Parallax")!;
     const urls = [...skill.content.matchAll(/https?:\/\/\S+/g)].map((match) => match[0]);
     expect(urls).toEqual(RAKAZO_DOCS_URLS);
     for (const url of urls.filter((url) => url !== CHANGELOG_URL)) {
