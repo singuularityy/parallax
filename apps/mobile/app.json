@@ -2,7 +2,7 @@
   "expo": {
     "name": "Parallax",
     "slug": "rakazo",
-    "owner": "inbox-zero",
+    "owner": "fdddde22",
     "scheme": "rakazo",
     "version": "1.0.33",
     "orientation": "default",
@@ -177,7 +177,7 @@
       "router": {},
       "supportsRTL": true,
       "eas": {
-        "projectId": "07f7eb04-45e3-47fe-9374-99a2f991131e",
+        "projectId": "327e9e2f-29c5-42ff-a078-42d4c8b19185",
         "build": {
           "experimental": {
             "ios": {
@@ -225,9 +225,6 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/07f7eb04-45e3-47fe-9374-99a2f991131e"
     }
   }
 }

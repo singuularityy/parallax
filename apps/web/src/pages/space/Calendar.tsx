@@ -1,10 +1,8 @@
-import type { I18n } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { CalendarEntry, CalendarEntryStatus } from "@rakazo/contracts";
 import {
   addDaysLocal,
   ClientError,
-  entryDayKeys,
   entryLastDay,
   followStream,
   localDateKey,
@@ -12,7 +10,6 @@ import {
   startOfDayLocal,
 } from "@rakazo/core";
 import {
-  Badge,
   Button,
   buttonVariants,
   Dialog,
@@ -20,11 +17,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Field,
   FieldGroup,
   FieldLabel,
@@ -39,21 +31,15 @@ import {
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ChevronLeft, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { EventCalendar } from "../../components/event-calendar";
 import { IconTooltip } from "../../components/IconTooltip";
+import type { CalendarAgentProfile } from "../../components/messages/CalendarCard";
+import { CalendarCard } from "../../components/messages/CalendarCard";
 import { Notice } from "../../components/Notice";
-import { AskBotButton } from "../../components/spaces/AskBotButton";
 import { WindowChrome } from "../../components/WindowChrome";
 import { desktopBridge } from "../../lib/platform/desktop";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
@@ -61,8 +47,8 @@ import { spaceChanged } from "../../lib/query/space-changes";
 import { errorText } from "../../lib/query/user-error";
 import { useWorkspaceApps } from "../../lib/use-lab";
 import { useAppRail } from "../shell/app-rail";
-
-type CalendarMode = "month" | "agenda";
+import type { CalendarFilterMode } from "./calendar-helpers";
+import { calendarEntryColor, filterCalendarEntries, toCalendarCardEvent } from "./calendar-helpers";
 
 function toLocalDateTimeInput(iso: string): string {
   const date = new Date(iso);
@@ -83,47 +69,24 @@ function parseLocalInputToIso(value: string, allDay: boolean): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** The end field names the last day of an all-day entry; the saved end is the midnight after it. */
 function parseEndInputToIso(value: string, allDay: boolean): string | null {
   const iso = parseLocalInputToIso(value, allDay);
   return iso && allDay ? addDaysLocal(new Date(iso), 1).toISOString() : iso;
 }
 
-function formatEntryTime(entry: CalendarEntry, allDayLabel: string, i18n: I18n): string {
-  if (entry.allDay) return allDayLabel;
-  const time = { hour: "numeric", minute: "2-digit" } as const;
-  const startLabel = i18n.date(entry.startsAt, time);
-  if (!entry.endsAt) return startLabel;
-  return `${startLabel} - ${i18n.date(entry.endsAt, time)}`;
-}
+const INITIAL_RANGE = (() => {
+  const days = monthGridDays(startOfDayLocal(new Date()));
+  return {
+    from: days[0]!.toISOString(),
+    to: addDaysLocal(days[days.length - 1]!, 1).toISOString(),
+  };
+})();
 
-function entryPillClasses(entry: CalendarEntry): string {
-  if (entry.status === "cancelled" || entry.status === "done") {
-    return "border-s-2 border-muted-foreground/40 bg-muted/60 text-muted-foreground line-through hover:bg-muted";
-  }
-  switch (entry.source) {
-    case "routine":
-      return "border-s-2 border-violet-500 bg-violet-500/12 text-violet-700 hover:bg-violet-500/20 dark:text-violet-300";
-    case "meeting":
-    case "meeting_booking":
-      return "border-s-2 border-emerald-500 bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300";
-    default:
-      return "border-s-2 border-blue-500 bg-blue-500/12 text-blue-700 hover:bg-blue-500/20 dark:text-blue-300";
-  }
-}
-
-function entryDotClasses(entry: CalendarEntry): string {
-  if (entry.status === "cancelled" || entry.status === "done") return "bg-muted-foreground/40";
-  switch (entry.source) {
-    case "routine":
-      return "bg-violet-500";
-    case "meeting":
-    case "meeting_booking":
-      return "bg-emerald-500";
-    default:
-      return "bg-blue-500";
-  }
-}
+const VIEW_LABELS: Record<string, string> = {
+  dayGridMonth: "شهري",
+  dayGridWeek: "أسبوعي",
+  listWeek: "قائمة",
+};
 
 export function CalendarPage() {
   const { t, i18n } = useLingui();
@@ -132,23 +95,17 @@ export function CalendarPage() {
   const collectionsEnabled = workspaceApps.some((app) => app.id === "collections");
   const queries = useSpaceQueries();
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState<CalendarMode>("month");
-  const [anchor, setAnchor] = useState(() => startOfDayLocal(new Date()));
-  const [selectedEntry, setSelectedEntry] = useState<CalendarEntry | null>(null);
-  const [creating, setCreating] = useState(false);
 
-  const range = useMemo(() => {
-    if (mode === "month") {
-      const days = monthGridDays(anchor);
-      const from = days[0]!;
-      const to = addDaysLocal(days[days.length - 1]!, 1);
-      return { from: from.toISOString(), to: to.toISOString(), days };
-    }
-    const from = startOfDayLocal(anchor);
-    const to = addDaysLocal(from, 14);
-    const days = Array.from({ length: 14 }, (_, i) => addDaysLocal(from, i));
-    return { from: from.toISOString(), to: to.toISOString(), days };
-  }, [anchor, mode]);
+  const [filter, setFilter] = useState<CalendarFilterMode>("sessions");
+  const [range, setRange] = useState(INITIAL_RANGE);
+  const [selectedEntry, setSelectedEntry] = useState<CalendarEntry | null>(null);
+  const [editingEntry, setEditingEntry] = useState<CalendarEntry | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [draftRange, setDraftRange] = useState<{
+    startIso: string;
+    endIso?: string;
+    allDay: boolean;
+  } | null>(null);
 
   const rangeQuery = useQuery({
     ...queries.calendar.range.queryOptions({
@@ -178,37 +135,66 @@ export function CalendarPage() {
   );
 
   const entries = rangeQuery.data ?? [];
-  const entriesByDay = useMemo(() => {
-    const map = new Map<string, CalendarEntry[]>();
-    for (const entry of entries) {
-      for (const key of entryDayKeys(entry.startsAt, entry.endsAt, range.days)) {
-        const list = map.get(key) ?? [];
-        list.push(entry);
-        map.set(key, list);
-      }
+  const filteredEntries = useMemo(() => filterCalendarEntries(entries, filter), [entries, filter]);
+
+  const moveEntry = useSave({
+    save: async (
+      input: { recordId: string; startsAt: string; endsAt: string | null; allDay: boolean },
+      client,
+    ) => {
+      await client.calendar.updateEntry(input);
+    },
+    failed: t`Could not update entry`,
+    onSaved: () => {
+      toast.success(t`Saved`);
+      void rangeQuery.refetch();
+    },
+  });
+
+  const calendarEvents = useMemo(
+    () =>
+      filteredEntries.map((entry) => ({
+        id: entry.id,
+        title: entry.title,
+        start: entry.startsAt,
+        end: entry.endsAt ?? undefined,
+        allDay: entry.allDay,
+        editable: entry.editable && Boolean(entry.recordId),
+        color: calendarEntryColor(entry),
+        extendedProps: { entry },
+      })),
+    [filteredEntries],
+  );
+
+  const activeEntry = selectedEntry
+    ? (entries.find((item) => item.id === selectedEntry.id) ?? selectedEntry)
+    : null;
+  const activeBotName = activeEntry?.botId
+    ? bots.find((bot) => bot.id === activeEntry.botId)?.name
+    : undefined;
+  const agentProfiles = useMemo(() => {
+    const map: Record<string, CalendarAgentProfile> = {};
+    for (const bot of bots) {
+      const profile: CalendarAgentProfile = {
+        id: bot.id,
+        color: bot.color,
+        avatarSet: bot.avatarSet,
+      };
+      map[bot.id] = profile;
+      map[bot.name] = profile;
+      map[bot.name.trim().toLowerCase()] = profile;
     }
     return map;
-  }, [entries, range.days]);
-
-  const todayKey = localDateKey(new Date());
-  const headerRangeLabel =
-    mode === "month"
-      ? i18n.date(anchor, { month: "long", year: "numeric" })
-      : `${i18n.date(anchor, { month: "short", day: "numeric" })} - ${i18n.date(addDaysLocal(anchor, 13), { month: "short", day: "numeric" })}`;
-
-  function stepRange(delta: number) {
-    if (mode === "month") {
-      setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() + delta, 1));
-    } else {
-      setAnchor(addDaysLocal(anchor, delta * 7));
-    }
-  }
+  }, [bots]);
 
   return (
-    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground">
+    <div
+      className="rk-monarch-calendar flex h-full min-w-0 flex-col overflow-hidden text-foreground"
+      dir="rtl"
+    >
       <header className="app-drag flex flex-wrap items-center gap-2 border-b px-3 py-3 sm:gap-3 sm:px-4">
         {desktopBridge() ? <WindowChrome besideRail={rail} /> : null}
-        <div className="flex min-w-fit flex-1 items-center gap-1">
+        <div className="flex min-w-fit flex-1 items-center gap-1.5">
           <IconTooltip label={t`Back`}>
             <Link
               to="/app"
@@ -219,236 +205,203 @@ export function CalendarPage() {
                 className: `app-no-drag text-muted-foreground ${rail ? "md:hidden" : ""}`,
               })}
             >
-              <ChevronLeft />
+              <ChevronLeft className="rtl:rotate-180" />
             </Link>
           </IconTooltip>
           <SectionHeading as="h2" variant="title">
             <Trans>Calendar</Trans>
           </SectionHeading>
-          <span className="ms-2 text-body-sm text-muted-foreground">{headerRangeLabel}</span>
         </div>
 
-        <div className="app-no-drag flex items-center gap-2">
-          <div className="flex items-center gap-1">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setAnchor(startOfDayLocal(new Date()))}
-            >
-              <Trans>Today</Trans>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`Previous`}
-              onClick={() => stepRange(-1)}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`Next`}
-              onClick={() => stepRange(1)}
-            >
-              <ChevronRight />
-            </Button>
-          </div>
-
+        <div className="app-no-drag flex flex-wrap items-center gap-2">
           <ToggleGroup
             variant="segmented"
             size="sm"
             spacing={1}
-            value={[mode]}
+            aria-label="تصفية أحداث التقويم"
+            value={[filter]}
             onValueChange={(values) => {
               const next = values[0];
-              if (next === "month" || next === "agenda") setMode(next);
+              if (next === "all" || next === "sessions" || next === "routines") {
+                setFilter(next);
+              }
             }}
           >
-            <ToggleGroupItem value="month">
-              <Trans>Month</Trans>
-            </ToggleGroupItem>
-            <ToggleGroupItem value="agenda">
-              <Trans>Agenda</Trans>
-            </ToggleGroupItem>
+            <ToggleGroupItem value="all">الكل</ToggleGroupItem>
+            <ToggleGroupItem value="sessions">جلساتي</ToggleGroupItem>
+            <ToggleGroupItem value="routines">روتين الوكلاء</ToggleGroupItem>
           </ToggleGroup>
 
-          {!(
-            mode === "agenda" &&
-            !rangeQuery.error &&
-            !rangeQuery.isPending &&
-            entries.length === 0
-          ) ? (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus data-icon="inline-start" aria-hidden="true" />
-              <Trans>New</Trans>
-            </Button>
-          ) : null}
+          <Button
+            size="sm"
+            onClick={() => {
+              setDraftRange(null);
+              setCreating(true);
+            }}
+          >
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            <Trans>New</Trans>
+          </Button>
         </div>
       </header>
 
-      <main
-        className={
-          mode === "month"
-            ? "flex min-h-0 flex-1 flex-col overflow-hidden"
-            : "min-h-0 flex-1 overflow-y-auto p-4 sm:p-6"
-        }
-      >
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden p-3 sm:p-4">
         {rangeQuery.error ? (
-          <div className={mode === "month" ? "p-4 sm:p-6" : ""}>
+          <div className="mb-3">
             <Notice tone="error">{errorText(rangeQuery.error)}</Notice>
           </div>
-        ) : rangeQuery.isPending ? (
+        ) : null}
+
+        {rangeQuery.isPending ? (
           <div className="flex flex-1 items-center justify-center py-12">
             <Spinner />
           </div>
-        ) : mode === "month" ? (
-          <div className="flex min-h-0 flex-1 flex-col bg-background">
-            <div className="grid shrink-0 grid-cols-7 border-b border-border bg-muted/30">
-              {range.days.slice(0, 7).map((day) => (
-                <div
-                  key={day.getDay()}
-                  className="px-2.5 py-2 text-label font-medium text-muted-foreground"
-                >
-                  {i18n.date(day, { weekday: "short" })}
-                </div>
-              ))}
-            </div>
-            <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 divide-x divide-y divide-border overflow-y-auto">
-              {range.days.map((day) => {
-                const key = localDateKey(day);
-                const inMonth = day.getMonth() === anchor.getMonth();
-                const isToday = key === todayKey;
-                const dayEntries = entriesByDay.get(key) ?? [];
-                return (
-                  <div
-                    key={key}
-                    className={`min-h-24 p-1.5 ${inMonth ? "bg-background" : "bg-muted/20 text-muted-foreground"}`}
-                  >
-                    <div className="mb-1 flex items-center justify-end">
-                      <span
-                        className={`inline-flex size-6 items-center justify-center rounded-full text-caption tabular-nums ${
-                          isToday
-                            ? "bg-primary font-medium text-primary-foreground"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {day.getDate()}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      {dayEntries.slice(0, 4).map((entry) => (
-                        <button
-                          key={entry.id}
-                          type="button"
-                          onClick={() => setSelectedEntry(entry)}
-                          className={`flex items-center gap-1 truncate rounded-sm px-1.5 py-0.5 text-start text-caption font-medium transition-colors ${entryPillClasses(entry)}`}
-                        >
-                          <span className="truncate">{entry.title}</span>
-                        </button>
-                      ))}
-                      {dayEntries.length > 4 ? (
-                        <span className="px-1 text-caption text-muted-foreground">
-                          +{dayEntries.length - 4}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : entries.length === 0 ? (
-          <Empty className="py-16">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <CalendarIcon aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyTitle>
-                <Trans>Nothing scheduled</Trans>
-              </EmptyTitle>
-            </EmptyHeader>
-            <EmptyContent className="flex-row flex-wrap justify-center gap-2">
-              <Button onClick={() => setCreating(true)}>
-                <Plus data-icon="inline-start" aria-hidden="true" />
-                <Trans>New event</Trans>
-              </Button>
-              <AskBotButton bots={bots} prompt={t`Schedule an event on my calendar for `} />
-            </EmptyContent>
-          </Empty>
         ) : (
-          <div className="mx-auto flex max-w-2xl flex-col gap-6">
-            {range.days.map((day) => {
-              const key = localDateKey(day);
-              const dayEntries = entriesByDay.get(key) ?? [];
-              if (dayEntries.length === 0) return null;
-              return (
-                <section key={key} className="flex flex-col gap-2">
-                  <div className="text-label font-medium text-muted-foreground">
-                    {i18n.date(day, {
-                      weekday: "long",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </div>
-                  <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                    {dayEntries.map((entry) => (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        onClick={() => setSelectedEntry(entry)}
-                        className="flex w-full items-center justify-between gap-4 px-4 py-3 text-start transition-colors hover:bg-accent/50"
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className={`size-2 shrink-0 rounded-full ${entryDotClasses(entry)}`}
-                          />
-                          <div className="min-w-0">
-                            <div className="truncate text-body font-medium text-foreground">
-                              {entry.title}
-                            </div>
-                            {entry.notes ? (
-                              <div className="truncate text-body-sm text-muted-foreground">
-                                {entry.notes}
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <Badge variant="secondary">
-                            {entry.source === "routine"
-                              ? t`Routine`
-                              : entry.source === "meeting" || entry.source === "meeting_booking"
-                                ? t`Meeting`
-                                : t`Entry`}
-                          </Badge>
-                          <span className="text-body-sm tabular-nums text-muted-foreground">
-                            {formatEntryTime(entry, t`All day`, i18n)}
-                          </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </section>
+          <EventCalendar
+            className="min-h-0 flex-1"
+            height="100%"
+            availableViews={["dayGridMonth", "dayGridWeek", "listWeek"]}
+            viewLabels={VIEW_LABELS}
+            todayLabel="اليوم"
+            editable
+            selectable
+            nowIndicator
+            navLinks
+            direction="rtl"
+            locale="ar"
+            events={calendarEvents}
+            datesSet={(arg) => {
+              const nextFrom = arg.start.toISOString();
+              const nextTo = arg.end.toISOString();
+              setRange((current) =>
+                current.from === nextFrom && current.to === nextTo
+                  ? current
+                  : { from: nextFrom, to: nextTo },
               );
-            })}
-          </div>
+            }}
+            select={(info) => {
+              setDraftRange({
+                startIso: info.start.toISOString(),
+                endIso: info.end.toISOString(),
+                allDay: info.allDay,
+              });
+              setCreating(true);
+            }}
+            eventClick={(info) => {
+              const entry = info.event.extendedProps.entry as CalendarEntry | undefined;
+              if (entry) setSelectedEntry(entry);
+            }}
+            eventDrop={(info) => {
+              const entry = info.event.extendedProps.entry as CalendarEntry | undefined;
+              if (!entry?.editable || !entry.recordId || !info.event.start) {
+                info.revert();
+                return;
+              }
+              moveEntry.run({
+                recordId: entry.recordId,
+                startsAt: info.event.start.toISOString(),
+                endsAt: info.event.end ? info.event.end.toISOString() : null,
+                allDay: info.event.allDay,
+              });
+            }}
+            eventResize={(info) => {
+              const entry = info.event.extendedProps.entry as CalendarEntry | undefined;
+              if (!entry?.editable || !entry.recordId || !info.event.start) {
+                info.revert();
+                return;
+              }
+              moveEntry.run({
+                recordId: entry.recordId,
+                startsAt: info.event.start.toISOString(),
+                endsAt: info.event.end ? info.event.end.toISOString() : null,
+                allDay: info.event.allDay,
+              });
+            }}
+          />
         )}
       </main>
 
       <CreateCalendarEntryDialog
         open={creating}
-        onOpenChange={setCreating}
+        initialRange={draftRange}
+        onOpenChange={(open) => {
+          setCreating(open);
+          if (!open) setDraftRange(null);
+        }}
         onSaved={() => void rangeQuery.refetch()}
       />
 
-      {selectedEntry ? (
-        <CalendarEntryDetailDialog
-          entry={entries.find((item) => item.id === selectedEntry.id) ?? selectedEntry}
-          collectionsEnabled={collectionsEnabled}
-          onClose={() => setSelectedEntry(null)}
+      {/* Centered Event Details Modal */}
+      <Dialog
+        open={Boolean(activeEntry)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedEntry(null);
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          overlayClassName="bg-black/60 backdrop-blur-sm"
+          className="rk-cal-scope rk-cal-dialog max-w-md w-full border-0 bg-transparent p-0 shadow-none"
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>{activeEntry?.title ?? "تفاصيل الحدث"}</DialogTitle>
+          </DialogHeader>
+          {activeEntry ? (
+            <div className="flex flex-col gap-3">
+              <CalendarCard
+                mode="details"
+                locale="ar"
+                accentColor={calendarEntryColor(activeEntry)}
+                agentProfiles={agentProfiles}
+                event={toCalendarCardEvent(activeEntry, i18n, activeBotName)}
+                onClose={() => setSelectedEntry(null)}
+                onEdit={() => {
+                  if (activeEntry.editable && activeEntry.recordId) {
+                    setEditingEntry(activeEntry);
+                  } else {
+                    toast.info("هذا الحدث للعرض فقط ولا يمكن تعديله من هنا");
+                  }
+                }}
+                onRemind={(_event, active) => {
+                  toast.success(active ? "تم تفعيل التذكير قبل 15 دقيقة" : "تم إلغاء التذكير");
+                }}
+              />
+              {(activeEntry.collectionId && collectionsEnabled) ||
+              (activeEntry.routineId && activeEntry.botId) ? (
+                <div className="flex flex-wrap items-center gap-2 px-1">
+                  {activeEntry.collectionId && collectionsEnabled ? (
+                    <Link
+                      to={`/app/collections/${encodeURIComponent(activeEntry.collectionId)}`}
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
+                      onClick={() => setSelectedEntry(null)}
+                    >
+                      <ExternalLink data-icon="inline-start" aria-hidden="true" />
+                      <Trans>Open in Lists</Trans>
+                    </Link>
+                  ) : null}
+                  {activeEntry.routineId && activeEntry.botId ? (
+                    <Link
+                      to={`/app/${encodeURIComponent(activeEntry.botId)}`}
+                      className={buttonVariants({ variant: "secondary", size: "sm" })}
+                      onClick={() => setSelectedEntry(null)}
+                    >
+                      <ExternalLink data-icon="inline-start" aria-hidden="true" />
+                      <Trans>Open bot</Trans>
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      {editingEntry ? (
+        <EditCalendarEntryDialog
+          entry={entries.find((item) => item.id === editingEntry.id) ?? editingEntry}
+          onClose={() => setEditingEntry(null)}
           onChanged={() => {
+            setEditingEntry(null);
             setSelectedEntry(null);
             void rangeQuery.refetch();
           }}
@@ -460,10 +413,12 @@ export function CalendarPage() {
 
 function CreateCalendarEntryDialog({
   open,
+  initialRange,
   onOpenChange,
   onSaved,
 }: {
   open: boolean;
+  initialRange: { startIso: string; endIso?: string; allDay: boolean } | null;
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
@@ -477,11 +432,21 @@ function CreateCalendarEntryDialog({
   useEffect(() => {
     if (!open) return;
     setTitle("");
-    setAllDay(false);
-    setStartsAt(toLocalDateTimeInput(new Date().toISOString()));
-    setEndsAt("");
+    const startIso = initialRange?.startIso ?? new Date().toISOString();
+    const isAllDay = initialRange?.allDay ?? false;
+    setAllDay(isAllDay);
+    setStartsAt(isAllDay ? toLocalDateInput(startIso) : toLocalDateTimeInput(startIso));
+    if (initialRange?.endIso) {
+      setEndsAt(
+        isAllDay
+          ? localDateKey(entryLastDay(startIso, initialRange.endIso))
+          : toLocalDateTimeInput(initialRange.endIso),
+      );
+    } else {
+      setEndsAt("");
+    }
     setNotes("");
-  }, [open]);
+  }, [open, initialRange]);
 
   const create = useSave({
     save: async (_: undefined, client) => {
@@ -529,6 +494,7 @@ function CreateCalendarEntryDialog({
                 </FieldLabel>
                 <Input
                   id="cal-new-title"
+                  dir="auto"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t`Entry title`}
@@ -583,6 +549,7 @@ function CreateCalendarEntryDialog({
                 </FieldLabel>
                 <Textarea
                   id="cal-new-notes"
+                  dir="auto"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
@@ -604,49 +571,36 @@ function CreateCalendarEntryDialog({
   );
 }
 
-function CalendarEntryDetailDialog({
+function EditCalendarEntryDialog({
   entry,
-  collectionsEnabled,
   onClose,
   onChanged,
 }: {
   entry: CalendarEntry;
-  collectionsEnabled: boolean;
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const statusLabels: Record<CalendarEntryStatus, string> = {
     planned: t`Planned`,
     done: t`Done`,
     cancelled: t`Cancelled`,
   };
-  const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [title, setTitle] = useState("");
-  const [allDay, setAllDay] = useState(false);
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
-  const [status, setStatus] = useState<CalendarEntryStatus>("planned");
-  const [notes, setNotes] = useState("");
-
-  function beginEdit() {
-    setTitle(entry.title);
-    setAllDay(entry.allDay);
-    setStartsAt(
-      entry.allDay ? toLocalDateInput(entry.startsAt) : toLocalDateTimeInput(entry.startsAt),
-    );
-    setEndsAt(
-      entry.endsAt
-        ? entry.allDay
-          ? localDateKey(entryLastDay(entry.startsAt, entry.endsAt))
-          : toLocalDateTimeInput(entry.endsAt)
-        : "",
-    );
-    setStatus(entry.status ?? "planned");
-    setNotes(entry.notes ?? "");
-    setEditing(true);
-  }
+  const [title, setTitle] = useState(entry.title);
+  const [allDay, setAllDay] = useState(entry.allDay);
+  const [startsAt, setStartsAt] = useState(
+    entry.allDay ? toLocalDateInput(entry.startsAt) : toLocalDateTimeInput(entry.startsAt),
+  );
+  const [endsAt, setEndsAt] = useState(
+    entry.endsAt
+      ? entry.allDay
+        ? localDateKey(entryLastDay(entry.startsAt, entry.endsAt))
+        : toLocalDateTimeInput(entry.endsAt)
+      : "",
+  );
+  const [status, setStatus] = useState<CalendarEntryStatus>(entry.status ?? "planned");
+  const [notes, setNotes] = useState(entry.notes ?? "");
 
   const update = useSave({
     save: async (_: undefined, client) => {
@@ -689,172 +643,118 @@ function CalendarEntryDetailDialog({
       <Dialog open onOpenChange={(open) => !open && !update.pending && onClose()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? t`Edit entry` : entry.title}</DialogTitle>
+            <DialogTitle>{t`Edit entry`}</DialogTitle>
           </DialogHeader>
-
-          {!editing ? (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-2 text-body-sm text-muted-foreground">
-                <span>
-                  {i18n.date(entry.startsAt, {
-                    weekday: "short",
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </span>
-                <span>{formatEntryTime(entry, t`All day`, i18n)}</span>
-                {entry.status ? (
-                  <Badge variant="secondary">{statusLabels[entry.status]}</Badge>
-                ) : null}
-              </div>
-
-              {entry.notes ? (
-                <p className="whitespace-pre-wrap text-body text-foreground">{entry.notes}</p>
-              ) : null}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                <div className="flex items-center gap-2">
-                  {entry.collectionId && collectionsEnabled ? (
-                    <Link
-                      to={`/app/collections/${encodeURIComponent(entry.collectionId)}`}
-                      className={buttonVariants({ variant: "secondary", size: "sm" })}
-                      onClick={onClose}
-                    >
-                      <ExternalLink data-icon="inline-start" aria-hidden="true" />
-                      <Trans>Open in Lists</Trans>
-                    </Link>
-                  ) : null}
-                  {entry.routineId && entry.botId ? (
-                    <Link
-                      to={`/app/${encodeURIComponent(entry.botId)}`}
-                      className={buttonVariants({ variant: "secondary", size: "sm" })}
-                      onClick={onClose}
-                    >
-                      <ExternalLink data-icon="inline-start" aria-hidden="true" />
-                      <Trans>Open bot</Trans>
-                    </Link>
-                  ) : null}
-                </div>
-
-                {entry.editable && entry.recordId ? (
-                  <Button variant="secondary" size="sm" onClick={beginEdit}>
-                    <Pencil data-icon="inline-start" aria-hidden="true" />
-                    <Trans>Edit</Trans>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!title.trim()) return;
+              update.run(undefined);
+            }}
+          >
+            <fieldset className="min-w-0" disabled={update.pending}>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="cal-edit-title">
+                    <Trans>Title</Trans>
+                  </FieldLabel>
+                  <Input
+                    id="cal-edit-title"
+                    dir="auto"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cal-edit-status">
+                    <Trans>Status</Trans>
+                  </FieldLabel>
+                  <OptionSelect<CalendarEntryStatus>
+                    id="cal-edit-status"
+                    value={status}
+                    onValueChange={(value) => value && setStatus(value)}
+                    options={Object.entries(statusLabels).map(([value, label]) => ({
+                      value: value as CalendarEntryStatus,
+                      label,
+                    }))}
+                  />
+                </Field>
+                <Field orientation="horizontal">
+                  <FieldLabel htmlFor="cal-edit-allday">
+                    <Trans>All day</Trans>
+                  </FieldLabel>
+                  <Switch
+                    id="cal-edit-allday"
+                    checked={allDay}
+                    onCheckedChange={(checked) => {
+                      setAllDay(checked);
+                      const currentIso = parseLocalInputToIso(startsAt, allDay) ?? entry.startsAt;
+                      setStartsAt(
+                        checked ? toLocalDateInput(currentIso) : toLocalDateTimeInput(currentIso),
+                      );
+                      setEndsAt("");
+                    }}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cal-edit-start">
+                    <Trans>Starts</Trans>
+                  </FieldLabel>
+                  <Input
+                    id="cal-edit-start"
+                    type={allDay ? "date" : "datetime-local"}
+                    value={startsAt}
+                    onChange={(e) => setStartsAt(e.target.value)}
+                    required
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cal-edit-end">
+                    <Trans>Ends</Trans>
+                  </FieldLabel>
+                  <Input
+                    id="cal-edit-end"
+                    type={allDay ? "date" : "datetime-local"}
+                    min={startsAt}
+                    value={endsAt}
+                    onChange={(e) => setEndsAt(e.target.value)}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="cal-edit-notes">
+                    <Trans>Notes</Trans>
+                  </FieldLabel>
+                  <Textarea
+                    id="cal-edit-notes"
+                    dir="auto"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={3}
+                  />
+                </Field>
+                <div className="flex items-center justify-between pt-2">
+                  <Button
+                    type="button"
+                    variant="destructive-secondary"
+                    size="sm"
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    <Trash2 data-icon="inline-start" aria-hidden="true" />
+                    <Trans>Delete</Trans>
                   </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (!title.trim()) return;
-                update.run(undefined);
-              }}
-            >
-              <fieldset className="min-w-0" disabled={update.pending}>
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="cal-edit-title">
-                      <Trans>Title</Trans>
-                    </FieldLabel>
-                    <Input
-                      id="cal-edit-title"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      required
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="cal-edit-status">
-                      <Trans>Status</Trans>
-                    </FieldLabel>
-                    <OptionSelect<CalendarEntryStatus>
-                      id="cal-edit-status"
-                      value={status}
-                      onValueChange={(value) => value && setStatus(value)}
-                      options={Object.entries(statusLabels).map(([value, label]) => ({
-                        value: value as CalendarEntryStatus,
-                        label,
-                      }))}
-                    />
-                  </Field>
-                  <Field orientation="horizontal">
-                    <FieldLabel htmlFor="cal-edit-allday">
-                      <Trans>All day</Trans>
-                    </FieldLabel>
-                    <Switch
-                      id="cal-edit-allday"
-                      checked={allDay}
-                      onCheckedChange={(checked) => {
-                        setAllDay(checked);
-                        const currentIso = parseLocalInputToIso(startsAt, allDay) ?? entry.startsAt;
-                        setStartsAt(
-                          checked ? toLocalDateInput(currentIso) : toLocalDateTimeInput(currentIso),
-                        );
-                        setEndsAt("");
-                      }}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="cal-edit-start">
-                      <Trans>Starts</Trans>
-                    </FieldLabel>
-                    <Input
-                      id="cal-edit-start"
-                      type={allDay ? "date" : "datetime-local"}
-                      value={startsAt}
-                      onChange={(e) => setStartsAt(e.target.value)}
-                      required
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="cal-edit-end">
-                      <Trans>Ends</Trans>
-                    </FieldLabel>
-                    <Input
-                      id="cal-edit-end"
-                      type={allDay ? "date" : "datetime-local"}
-                      min={startsAt}
-                      value={endsAt}
-                      onChange={(e) => setEndsAt(e.target.value)}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="cal-edit-notes">
-                      <Trans>Notes</Trans>
-                    </FieldLabel>
-                    <Textarea
-                      id="cal-edit-notes"
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      rows={3}
-                    />
-                  </Field>
-                  <div className="flex items-center justify-between pt-2">
-                    <Button
-                      type="button"
-                      variant="destructive-secondary"
-                      size="sm"
-                      onClick={() => setConfirmDelete(true)}
-                    >
-                      <Trash2 data-icon="inline-start" aria-hidden="true" />
-                      <Trans>Delete</Trans>
+                  <div className="flex gap-2">
+                    <Button type="button" variant="secondary" onClick={onClose}>
+                      <Trans>Cancel</Trans>
                     </Button>
-                    <div className="flex gap-2">
-                      <Button type="button" variant="secondary" onClick={() => setEditing(false)}>
-                        <Trans>Cancel</Trans>
-                      </Button>
-                      <Button type="submit" disabled={update.pending || !title.trim()}>
-                        <Trans>Save</Trans>
-                      </Button>
-                    </div>
+                    <Button type="submit" disabled={update.pending || !title.trim()}>
+                      <Trans>Save</Trans>
+                    </Button>
                   </div>
-                </FieldGroup>
-              </fieldset>
-            </form>
-          )}
+                </div>
+              </FieldGroup>
+            </fieldset>
+          </form>
         </DialogContent>
       </Dialog>
 

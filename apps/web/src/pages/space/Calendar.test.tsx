@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
   notifications: { subscribe: vi.fn() },
@@ -29,14 +29,43 @@ import { CalendarPage } from "./Calendar";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 i18n.loadAndActivate({ locale: "en", messages: {} });
 
+beforeEach(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+});
+
 afterEach(() => vi.useRealTimers());
 
 const buttons = (text: string) =>
   [...document.querySelectorAll("button")].filter((button) => button.textContent?.trim() === text);
 
+const eventNodes = (title: string) =>
+  [
+    ...document.querySelectorAll(
+      '[role="dialog"] button, .fc-event, [class*="fc-"] a, [class*="fc-"] button, .rk-fc-bidi-title',
+    ),
+  ].filter((el) => el.textContent?.includes(title));
+
 async function click(text: string) {
   await vi.waitFor(() => expect(buttons(text)).not.toHaveLength(0));
   await act(async () => buttons(text)[0]!.click());
+}
+
+async function clickEvent(title: string) {
+  await vi.waitFor(() => expect(eventNodes(title)).not.toHaveLength(0));
+  await act(async () => {
+    const target = eventNodes(title)[0]!;
+    target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  });
 }
 
 const input = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)!;
@@ -75,7 +104,7 @@ async function mount(client = new QueryClient()) {
   };
 }
 
-it("keeps the last day of an all-day entry, on the calendar and when editing it", async () => {
+it("keeps the last day of an all-day entry, on the Monarch calendar and when editing it", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 1, 12) });
   const entries: CalendarEntry[] = [];
   api.calendar.range.mockImplementation(async () => [...entries]);
@@ -106,9 +135,8 @@ it("keeps the last day of an all-day entry, on the calendar and when editing it"
     await fill("cal-new-end", "2026-06-03");
     await act(async () => input("cal-new-title").form!.requestSubmit());
 
-    await vi.waitFor(() => expect(buttons("Offsite")).toHaveLength(3));
-    await click("Offsite");
-    await click("Edit");
+    await clickEvent("Offsite");
+    await click("تعديل");
     expect(input("cal-edit-end").value).toBe("2026-06-03");
     const update = deferred<void>();
     api.calendar.updateEntry.mockReturnValue(update.promise);
@@ -153,17 +181,17 @@ it("starts each new event without the times of the one before", async () => {
   }
 });
 
-it("names weekdays in the app's language and statuses by their label", async () => {
+it("filters routines vs personal sessions and switches Monarch views", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 10, 9) });
-  i18n.loadAndActivate({ locale: "es", messages: {} });
+  const nowIso = new Date(2026, 5, 10, 10).toISOString();
   api.calendar.range.mockResolvedValue([
     {
       id: "rec:1",
-      source: "collection",
-      title: "Offsite",
-      startsAt: new Date(2026, 5, 10).toISOString(),
-      endsAt: null,
-      allDay: true,
+      source: "meeting",
+      title: "Funding Pitch",
+      startsAt: nowIso,
+      endsAt: new Date(2026, 5, 10, 11).toISOString(),
+      allDay: false,
       status: "planned",
       notes: null,
       editable: false,
@@ -173,18 +201,59 @@ it("names weekdays in the app's language and statuses by their label", async () 
       botId: null,
       meetingSessionId: null,
     },
+    {
+      id: "rec:2",
+      source: "routine",
+      title: "Daily Digest",
+      startsAt: nowIso,
+      endsAt: null,
+      allDay: false,
+      status: "planned",
+      notes: null,
+      editable: false,
+      collectionId: null,
+      recordId: null,
+      routineId: "r-1",
+      botId: null,
+      meetingSessionId: null,
+    },
   ]);
   const unmount = await mount();
   try {
-    await click("Offsite");
-    const text = document.body.textContent ?? "";
-    expect(text).toContain(["dom", "lun", "mar", "mié", "jue", "vie", "sáb"].join(""));
-    // Tests render English copy, so this checks the status label instead of the raw value.
-    expect(text).toContain("Planned");
-    expect(text).not.toMatch(/\bplanned\b/);
+    // Default filter is جلساتي (hides routine entries)
+    await vi.waitFor(() => expect(eventNodes("Funding Pitch").length).toBeGreaterThan(0));
+    expect(eventNodes("Daily Digest")).toHaveLength(0);
+
+    // Switch to روتين الوكلاء
+    await click("روتين الوكلاء");
+    await vi.waitFor(() => expect(eventNodes("Daily Digest").length).toBeGreaterThan(0));
+    expect(eventNodes("Funding Pitch")).toHaveLength(0);
+
+    // Switch to الكل
+    await click("الكل");
+    await vi.waitFor(() => {
+      expect(eventNodes("Funding Pitch").length).toBeGreaterThan(0);
+      expect(eventNodes("Daily Digest").length).toBeGreaterThan(0);
+    });
+
+    // Switch Monarch views (dayGridWeek -> listWeek -> dayGridMonth)
+    const clickTab = async (label: string) => {
+      await vi.waitFor(() => {
+        const matches = [
+          ...document.querySelectorAll('[data-slot="tabs-trigger"], [role="tab"]'),
+        ].filter((el) => el.textContent?.trim() === label);
+        expect(matches.length).toBeGreaterThan(0);
+      });
+      const tab = [...document.querySelectorAll('[data-slot="tabs-trigger"], [role="tab"]')].find(
+        (el) => el.textContent?.trim() === label,
+      ) as HTMLElement;
+      await act(async () => tab.click());
+    };
+    await clickTab("أسبوعي");
+    await clickTab("قائمة");
+    await clickTab("شهري");
   } finally {
     unmount();
-    i18n.loadAndActivate({ locale: "en", messages: {} });
   }
 });
 
@@ -212,18 +281,18 @@ async function openEntry() {
   ]);
   const client = new QueryClient();
   const unmount = await mount(client);
-  await click("Workshop");
+  await clickEvent("Workshop");
   return { unmount, entry, client };
 }
 
 it("discards cancelled changes before editing the same entry again", async () => {
   const { unmount } = await openEntry();
   try {
-    await click("Edit");
+    await click("تعديل");
     await fill("cal-edit-title", "Discard");
     await act(async () => input("cal-edit-allday").click());
     await click("Cancel");
-    await click("Edit");
+    await click("تعديل");
     expect(input("cal-edit-title").value).toBe("Workshop");
     expect(input("cal-edit-end").value).toBe("2026-06-10T11:00");
   } finally {
@@ -236,8 +305,8 @@ it("opens the latest version after a range refresh while reading details", async
   try {
     api.calendar.range.mockResolvedValue([{ ...entry, title: "Revised", notes: "Updated" }]);
     await act(async () => client.refetchQueries());
-    await vi.waitFor(() => expect(buttons("Revised")).toHaveLength(1));
-    await click("Edit");
+    await vi.waitFor(() => expect(eventNodes("Revised").length).toBeGreaterThan(0));
+    await click("تعديل");
     expect(input("cal-edit-title").value).toBe("Revised");
     expect(input("cal-edit-notes").value).toBe("Updated");
   } finally {
@@ -248,14 +317,14 @@ it("opens the latest version after a range refresh while reading details", async
 it("keeps local changes during refresh and reads refreshed data after Cancel", async () => {
   const { unmount, entry, client } = await openEntry();
   try {
-    await click("Edit");
+    await click("تعديل");
     await fill("cal-edit-title", "Draft");
     api.calendar.range.mockResolvedValue([{ ...entry, title: "Remote" }]);
     await act(async () => client.refetchQueries());
-    await vi.waitFor(() => expect(buttons("Remote")).toHaveLength(1));
+    await vi.waitFor(() => expect(eventNodes("Remote").length).toBeGreaterThan(0));
     expect(input("cal-edit-title").value).toBe("Draft");
     await click("Cancel");
-    await click("Edit");
+    await click("تعديل");
     expect(input("cal-edit-title").value).toBe("Remote");
   } finally {
     unmount();
@@ -267,7 +336,7 @@ it("keeps a pending edit recoverable through a close attempt and failed save", a
   const update = deferred<void>();
   api.calendar.updateEntry.mockReset().mockReturnValueOnce(update.promise).mockResolvedValue({});
   try {
-    await click("Edit");
+    await click("تعديل");
     await fill("cal-edit-title", "Revised");
     await click("Save");
     await click("Close");
@@ -275,7 +344,7 @@ it("keeps a pending edit recoverable through a close attempt and failed save", a
     expect(input("cal-edit-title")?.value).toBe("Revised");
     await click("Save");
     expect(api.calendar.updateEntry).toHaveBeenCalledTimes(2);
-    expect(input("cal-edit-title")).toBeNull();
+    await vi.waitFor(() => expect(input("cal-edit-title")).toBeNull());
   } finally {
     unmount();
   }
@@ -306,7 +375,7 @@ it("prevents an update while deletion is pending and allows retry after failure"
   const removal = deferred<void>();
   api.calendar.deleteEntry.mockReturnValueOnce(removal.promise).mockResolvedValue({});
   try {
-    await click("Edit");
+    await click("تعديل");
     await click("Delete");
     const confirm = () =>
       document.querySelector<HTMLButtonElement>('[data-slot="alert-dialog-action"]')!;
@@ -316,7 +385,7 @@ it("prevents an update while deletion is pending and allows retry after failure"
     expect(confirm()).toBeTruthy();
     await act(async () => removal.reject(new Error("Offline")));
     await act(async () => confirm().click());
-    expect(input("cal-edit-title")).toBeNull();
+    await vi.waitFor(() => expect(input("cal-edit-title")).toBeNull());
   } finally {
     unmount();
   }

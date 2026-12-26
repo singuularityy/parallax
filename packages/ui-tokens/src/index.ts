@@ -13,6 +13,10 @@ export const UI_APPEARANCE_STORAGE_KEY = "rakazo.uiAppearance";
  */
 export type ColorTokens = {
   background: string;
+  /** Pure AMOLED surface used by calendar and immersive dark views. */
+  surfaceAmoled: string;
+  /** Subtle raised AMOLED surface for cards and modals above `surfaceAmoled`. */
+  surfaceElevated: string;
   /** Modals: a step lighter than the page so they read as raised above it. */
   dialog: string;
   foreground: string;
@@ -76,6 +80,8 @@ export type ColorTokens = {
 
 export const darkTokens = {
   background: "#141414",
+  surfaceAmoled: "#09090B",
+  surfaceElevated: "#0E0E11",
   dialog: "#1E1E1E",
   foreground: "#FFFFFF",
   card: "#202020",
@@ -128,6 +134,8 @@ export const darkTokens = {
 
 export const lightTokens = {
   background: "#FCFCFC",
+  surfaceAmoled: "#FFFFFF",
+  surfaceElevated: "#FAFAFA",
   dialog: "#FFFFFF",
   foreground: "#000000",
   card: "#EFEFEF",

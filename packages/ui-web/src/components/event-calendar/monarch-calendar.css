@@ -1,0 +1,121 @@
+/* Monarch EventCalendar theme scoped for AMOLED dark surface (#09090B)
+   with mauve/violet accents, subtle translucent cells, and crisp RTL typography. */
+
+.rk-monarch-calendar {
+  --rk-fc-bg: var(--surface-amoled);
+  --rk-fc-surface: var(--surface-elevated);
+  --rk-fc-surface-alt: #17171c;
+  --rk-fc-border: rgba(255, 255, 255, 0.08);
+  --rk-fc-border-strong: rgba(255, 255, 255, 0.14);
+  --rk-fc-accent: #8b5cf6;
+  --rk-fc-accent-ink: #ffffff;
+  --rk-fc-accent-soft: #a78bfa;
+  --rk-fc-accent-tint: rgba(139, 92, 246, 0.15);
+  --rk-fc-highlight: rgba(255, 255, 255, 0.04);
+  --rk-fc-highlight-border: rgba(255, 255, 255, 0.25);
+  --rk-fc-today-bg: #f4f4f5;
+  --rk-fc-today-ink: #09090b;
+  --rk-fc-bg-event: #6d5d9e;
+  --rk-fc-ink: #f4f4f5;
+  --rk-fc-muted: #a1a1aa;
+  --rk-fc-off-day: rgba(255, 255, 255, 0.02);
+  background-color: var(--rk-fc-bg);
+  color: var(--rk-fc-ink);
+  border-color: var(--rk-fc-border);
+}
+
+[data-theme="light"] .rk-monarch-calendar {
+  --rk-fc-bg: var(--surface-amoled);
+  --rk-fc-surface: var(--surface-elevated);
+  --rk-fc-surface-alt: #f1eef9;
+  --rk-fc-border: rgba(24, 18, 42, 0.1);
+  --rk-fc-border-strong: rgba(24, 18, 42, 0.18);
+  --rk-fc-accent: #7c3aed;
+  --rk-fc-accent-ink: #ffffff;
+  --rk-fc-accent-soft: #6d28d9;
+  --rk-fc-accent-tint: rgba(124, 58, 237, 0.14);
+  --rk-fc-highlight: rgba(24, 24, 27, 0.04);
+  --rk-fc-highlight-border: rgba(24, 24, 27, 0.2);
+  --rk-fc-today-bg: #18181b;
+  --rk-fc-today-ink: #fafafa;
+  --rk-fc-bg-event: #7c3aed;
+  --rk-fc-ink: #17141f;
+  --rk-fc-muted: #5b546b;
+  --rk-fc-off-day: rgba(24, 18, 42, 0.03);
+}
+
+.rk-monarch-calendar .rk-fc-cell {
+  border-color: var(--rk-fc-border);
+}
+
+.rk-monarch-calendar .rk-fc-cell-major {
+  border-color: var(--rk-fc-border-strong);
+}
+
+.rk-monarch-calendar .rk-fc-off {
+  background-color: var(--rk-fc-off-day);
+}
+
+.rk-monarch-calendar .rk-fc-today-badge {
+  background-color: var(--rk-fc-today-bg);
+  color: var(--rk-fc-today-ink);
+  font-weight: 600;
+}
+
+.rk-monarch-calendar .rk-fc-highlight {
+  background-color: var(--rk-fc-highlight);
+  box-shadow: inset 0 0 0 1px var(--rk-fc-highlight-border);
+}
+
+.rk-monarch-calendar .rk-fc-bg-event {
+  background-color: color-mix(
+    in oklab,
+    var(--fc-event-color, var(--rk-fc-bg-event)) 12%,
+    transparent
+  );
+}
+
+.rk-monarch-calendar .rk-fc-block-event {
+  background-color: var(--fc-event-color, var(--rk-fc-accent));
+  color: var(--fc-event-contrast-color, #ffffff);
+}
+
+.rk-monarch-calendar .rk-fc-block-event:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--fc-event-color, var(--rk-fc-accent)) 90%,
+    var(--fc-event-contrast-color, #ffffff)
+  );
+}
+
+.rk-monarch-calendar .rk-fc-list-dot {
+  border-color: var(--fc-event-color, var(--rk-fc-accent));
+}
+
+.rk-monarch-calendar .rk-fc-toolbar {
+  border-bottom: 1px solid var(--rk-fc-border);
+  background-color: var(--rk-fc-bg);
+}
+
+.rk-monarch-calendar .rk-fc-bidi-title {
+  unicode-bidi: isolate;
+}
+
+.rk-monarch-calendar .rk-fc-ltr-time {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-monarch-calendar .rk-fc-header-surface {
+  background-color: var(--rk-fc-bg);
+}
+
+.rk-monarch-calendar .rk-fc-list-day {
+  border-color: var(--rk-fc-border);
+}
+
+.rk-monarch-calendar .rk-fc-more-column {
+  background-color: color-mix(in oklab, var(--rk-fc-ink) 10%, var(--rk-fc-bg));
+}

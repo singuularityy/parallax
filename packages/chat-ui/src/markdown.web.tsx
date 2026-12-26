@@ -36,6 +36,8 @@ import {
   CopyTextFallback,
   useCopyText,
 } from "@rakazo/ui-web";
+import { CalendarCard } from "./calendar-card";
+import { isClosedStreamingFence, parseCalendarFence } from "./calendar-event";
 import { CheckIcon, CopyIcon, GlobeIcon, ImageIcon } from "./icons";
 import type { ChatMarkdownProps, TrustedLinkSites } from "./markdown";
 import {
@@ -229,30 +231,19 @@ function MarkdownPre({
   ...props
 }: React.ComponentPropsWithoutRef<"pre"> & { node?: MarkdownHast }) {
   const streamingSource = useContext(StreamingSourceContext);
+  const language = fenceLanguage(node);
   const diagram = mermaidFenceSource(node);
   const code = codeText(codeElement(node));
-  const prose = isProseFence(fenceLanguage(node), code);
+  const prose = isProseFence(language, code);
   const codeBlock = <CodeBlock {...props} copyable={/\S/.test(code)} prose={prose} />;
-  if (diagram === undefined) return codeBlock;
-  // Parser offsets identify the fence inside quotes and lists too. Inspect the original source,
-  // since a display-only closing fence must never trigger a diagram render.
-  if (streamingSource !== undefined) {
-    const start = node?.position?.start?.offset;
-    const end = node?.position?.end?.offset;
-    const fence = start === undefined ? "" : streamingSource.slice(start, end);
-    const opening = fence.match(/^(`{3,}|~{3,})/);
-    const lastLine = fence.slice(fence.lastIndexOf("\n") + 1);
-    const closing = lastLine.match(/^(?:[ \t]*>)*[ \t]*(`{3,}|~{3,})[ \t]*$/);
-    if (
-      !fence.includes("\n") ||
-      !opening?.[1] ||
-      !closing?.[1] ||
-      opening[1][0] !== closing[1][0] ||
-      closing[1].length < opening[1].length
-    ) {
-      return codeBlock;
-    }
-  }
+  const closed = isClosedStreamingFence(
+    streamingSource,
+    node?.position?.start?.offset,
+    node?.position?.end?.offset,
+  );
+  const calendarEvent = diagram === undefined && closed ? parseCalendarFence(language, code) : null;
+  if (calendarEvent) return <CalendarCard event={calendarEvent} />;
+  if (diagram === undefined || !closed) return codeBlock;
   return <MermaidDiagram source={diagram} fallback={codeBlock} />;
 }
 

@@ -14,12 +14,9 @@ import type {
 import { consecutiveImageRun } from "@rakazo/contracts";
 import type { ChildBotBlock, PeerExchange, UserMentionTarget } from "@rakazo/core";
 import {
-  accountDisplay,
   blocksWithoutQuoteComments,
-  botNameColor,
   isPeerReceiptBlocks,
   isToolActivityBlock,
-  messageAuthorName,
   otherAuthor,
   personColors,
   productOffset,
@@ -27,8 +24,7 @@ import {
 } from "@rakazo/core";
 import { skippedImageLabel } from "@rakazo/i18n/image-skip";
 import { webTokensForAppearance } from "@rakazo/ui-tokens";
-import { BotAvatar, cn, resolvePersonaColorDef } from "@rakazo/ui-web";
-import { Users } from "lucide-react";
+import { cn, resolvePersonaColorDef } from "@rakazo/ui-web";
 import { memo, Suspense, use, useCallback, useEffect, useMemo } from "react";
 import { CollaborationMarker } from "../../../components/ai/CollaborationMarker";
 import { BuiCard } from "../../../components/ai/primitives";
@@ -36,23 +32,18 @@ import { ComputerCard } from "../../../components/computers/ComputerCard";
 import { ErrorBoundary, SectionLoadFailed } from "../../../components/ErrorBoundary";
 import { ArtifactFileCard } from "../../../components/messages/ArtifactFileCard";
 import { AskCard } from "../../../components/messages/AskCard";
+import { parseCalendarEvent } from "../../../components/messages/CalendarCard";
 import { ChatBubble } from "../../../components/messages/ChatBubble";
 import { CloudAgentCard } from "../../../components/messages/CloudAgentCard";
 import { LazyOutgoingDraftCard } from "../../../components/messages/LazyOutgoingDraftCard";
 import { McpAppFrame } from "../../../components/messages/McpAppFrame";
 import { SubagentCard } from "../../../components/messages/SubagentCard";
 import {
-  LIVE_TOOL_STEP_WINDOW,
   StandaloneThinkingActivity,
   StandaloneToolActivity,
-  ThinkingDisclosure,
-  ToolActivityDisclosure,
-  ToolOnlyNarration,
-  ToolSteps,
 } from "../../../components/messages/ToolActivityDisclosure";
 import { PageBlockCard } from "../../../components/pages/PageBlockCard";
 import {
-  isToolOnlyNarration,
   renderableMessageBlocks,
   shouldRenderToolCard,
   toolStepCount,
@@ -64,13 +55,13 @@ import { useAppTheme, useOpenPage } from "../../../lib/pages/pages";
 import { lazyComponent } from "../../../lib/platform/preload-recovery";
 import { replyRendered } from "../../../lib/platform/reply-timing";
 import type { createSpaceRpc } from "../../../lib/query/rpc";
-import { AvatarDownloadMenu } from "../bots/avatar-download-menu";
 import type { ImportSetupTarget } from "../bots/import-setup-card";
 import { ImportSetupCard } from "../bots/import-setup-card";
 import { PointSourceCard } from "../point-ask/point-ask-lazy";
 import { PointPanelContext } from "../point-ask/point-panel-context";
-import { QuoteWells, ReplyLine } from "./chat-context";
-import { FALLBACK_BOT_COLOR, previewMessageText } from "./chat-shared";
+import { buildCalendarAgentProfiles, CalendarCardSlot } from "./calendar-card-slot";
+import { QuoteWells } from "./chat-context";
+import { FALLBACK_BOT_COLOR } from "./chat-shared";
 import { HandoffRow } from "./handoff-row";
 import type { GalleryImage } from "./image-gallery";
 import { MessageImageRow } from "./image-gallery";
@@ -82,7 +73,9 @@ import {
   ChoiceCard,
   McpApprovalCard,
 } from "./message-cards";
+import { MessageContextHeader, UserMention } from "./message-header";
 import { MessageHoverActions } from "./message-hover-actions";
+import { NarrationMessageContent } from "./message-narration";
 import { RoutineEventRow } from "./routine-event-row";
 
 const ProductMessage = lazyComponent(() =>
@@ -266,6 +259,17 @@ export const MessageView = memo(function MessageView({
   const own = message.role === "user" && !author;
   const person = author ? personColors(author.id, surface) : undefined;
   const speakerBot = message.botId ? peerBot?.(message.botId) : undefined;
+  const calendarAgentProfiles = useMemo(
+    () =>
+      buildCalendarAgentProfiles({
+        botId: message.botId,
+        speakerName,
+        speakerBot,
+        mentions,
+        peerBot,
+      }),
+    [message.botId, speakerName, speakerBot, mentions, peerBot],
+  );
   const quoteWells = message.replyQuotes?.length ? (
     <QuoteWells quotes={message.replyQuotes} onJump={onJumpToMessage} />
   ) : null;
@@ -306,145 +310,42 @@ export const MessageView = memo(function MessageView({
       />
     );
   const messageContext = (
-    <>
-      {hideSenderLabel ? null : speakerName ? (
-        <div
-          className="mb-1.5 flex items-center gap-2 text-body-sm font-semibold tracking-tight"
-          dir="auto"
-          style={{ color: botNameColor(speakerColorDef.hex, surface) }}
-        >
-          <AvatarDownloadMenu name={speakerName}>
-            <BotAvatar
-              color={speakerBot?.color ?? FALLBACK_BOT_COLOR}
-              avatarSet={speakerBot?.avatarSet}
-              identity={message.botId}
-              size={22}
-            />
-          </AvatarDownloadMenu>
-          {speakerName}
-        </div>
-      ) : author && person ? (
-        <div
-          className="mb-1.5 flex items-center gap-2 text-body-sm font-semibold tracking-tight"
-          dir="auto"
-          style={{ color: person.name }}
-        >
-          <span
-            aria-hidden
-            className="grid size-[22px] shrink-0 place-items-center rounded-full text-label"
-            style={{ backgroundColor: person.avatar, color: person.avatarText }}
-          >
-            {accountDisplay(author, author.name).initial}
-          </span>
-          {author.name}
-        </div>
-      ) : null}
-      {quotesOnly ? (
-        <div className={cn("flex", own && "justify-end")}>
-          <div className="relative flex w-fit max-w-full [@media(hover:none)]:w-full [@media(hover:none)]:flex-wrap">
-            <div
-              data-testid="message-user-bubble"
-              className={cn(
-                "max-w-full rounded-2xl px-4 py-2.5 text-body-lg",
-                author ? "bg-muted text-foreground" : "bg-chat-user text-chat-user-foreground",
-              )}
-              style={person ? { backgroundColor: person.bubble } : undefined}
-            >
-              {quoteWells}
-            </div>
-            {hoverActions}
-          </div>
-        </div>
-      ) : null}
-      <ReplyLine
-        target={artifactTarget}
-        message={message}
-        meId={meId}
-        fallbackText={replyParent ? previewMessageText(replyParent) : undefined}
-        author={messageAuthorName(
-          {
-            role: message.replyPreview?.role ?? replyParent?.role,
-            botId: message.replyPreview?.botId ?? replyParent?.botId,
-            author: message.replyPreview?.author ?? replyParent?.author,
-          },
-          meId,
-          (botId) => (botId ? peerBot(botId)?.name : undefined) ?? memberName?.(botId),
-          { you: t`You`, bot: t`Bot` },
-        )}
-        onJump={onJumpToMessage}
-      />
-    </>
+    <MessageContextHeader
+      artifactTarget={artifactTarget}
+      message={message}
+      meId={meId}
+      own={own}
+      hideSenderLabel={hideSenderLabel}
+      speakerName={speakerName}
+      speakerBot={speakerBot}
+      speakerColorHex={speakerColorDef.hex}
+      surface={surface}
+      author={author}
+      person={person}
+      quotesOnly={quotesOnly}
+      quoteWells={quoteWells}
+      hoverActions={hoverActions}
+      replyParent={replyParent}
+      memberName={memberName}
+      peerBot={peerBot}
+      onJumpToMessage={onJumpToMessage}
+    />
   );
   if (isNarration) {
-    if (visibleNarrationBlocks.length === 0) return null;
-    if (isToolOnlyNarration(message.blocks, showToolActivity)) {
-      return (
-        <>
-          {messageContext}
-          <div className="relative">
-            <ToolOnlyNarration message={message} blocks={visibleNarrationBlocks} live={isLive} />
-            {hoverActions}
-          </div>
-        </>
-      );
-    }
     return (
-      <>
-        {messageContext}
-        <div className="relative w-fit max-w-full [@media(hover:none)]:w-full">
-          <div className="flex w-fit max-w-full justify-start [@media(hover:none)]:w-full">
-            <ChatBubble speaker="bot" className="space-y-2.5">
-              {visibleNarrationBlocks.map((block, i) => {
-                if (block.kind === "thinking") {
-                  return (
-                    <ThinkingDisclosure
-                      key={i}
-                      text={block.text}
-                      live={isLive && i === visibleNarrationBlocks.length - 1}
-                    />
-                  );
-                }
-                if (block.kind === "steps") {
-                  return (
-                    <ToolActivityDisclosure
-                      key={i}
-                      live={isLive}
-                      stepCount={toolStepCount(block.steps)}
-                      durationMs={block.durationMs}
-                    >
-                      <ToolSteps
-                        message={isLive ? undefined : message}
-                        steps={block.steps}
-                        currentIndex={isLive ? block.steps.length - 1 : undefined}
-                        limit={isLive ? LIVE_TOOL_STEP_WINDOW : undefined}
-                      />
-                    </ToolActivityDisclosure>
-                  );
-                }
-                if (block.kind === "text" || block.kind === "progress") {
-                  return (
-                    <div
-                      key={i}
-                      data-quote-message-id={block.kind === "text" ? quoteMessageId : undefined}
-                    >
-                      <ChatMarkdown
-                        streaming={block.kind === "progress"}
-                        renderMention={renderMention}
-                        onOpenPage={openPage}
-                      >
-                        {block.text}
-                      </ChatMarkdown>
-                    </div>
-                  );
-                }
-                return null;
-              })}
-            </ChatBubble>
-          </div>
-          {hoverActions}
-        </div>
-        {pageCards}
-      </>
+      <NarrationMessageContent
+        message={message}
+        visibleBlocks={visibleNarrationBlocks}
+        showToolActivity={showToolActivity}
+        isLive={isLive}
+        quoteMessageId={quoteMessageId}
+        calendarAgentProfiles={calendarAgentProfiles}
+        messageContext={messageContext}
+        hoverActions={hoverActions}
+        pageCards={pageCards}
+        renderMention={renderMention}
+        openPage={openPage}
+      />
     );
   }
   return (
@@ -804,6 +705,18 @@ export const MessageView = memo(function MessageView({
             );
           }
           if (block.kind === "text") {
+            if (parseCalendarEvent(block.text)) {
+              return (
+                <CalendarCardSlot
+                  key={i}
+                  text={block.text}
+                  agentProfiles={calendarAgentProfiles}
+                  quoteMessageId={quoteMessageId}
+                  wrapped
+                  hoverActions={i === hoverAnchorIndex ? hoverActions : null}
+                />
+              );
+            }
             return (
               <div
                 key={i}
@@ -917,41 +830,3 @@ export const MessageView = memo(function MessageView({
     </>
   );
 });
-
-function UserMention({
-  target,
-  text,
-  onOpenBot,
-}: {
-  target: UserMentionTarget;
-  text: string;
-  onOpenBot: (botId: string) => void;
-}) {
-  // Chromium inserts newlines around block and flex children when copying or quoting a selection.
-  const chip =
-    "inline-block max-w-full truncate rounded-full bg-current/15 px-1.5 align-middle font-medium select-text";
-  const icon =
-    "me-1 inline-block align-middle leading-none [&_div]:inline-block [&_img]:inline-block [&_svg]:inline-block";
-  const label = <span dir="auto">{text}</span>;
-  return target.kind === "bot" ? (
-    <button
-      type="button"
-      className={cn(chip, "hover:bg-current/25")}
-      onClick={() => onOpenBot(target.id)}
-    >
-      <BotAvatar
-        className={icon}
-        identity={target.id}
-        color={target.color}
-        avatarSet={target.avatarSet}
-        size={15}
-      />
-      {label}
-    </button>
-  ) : (
-    <span className={chip}>
-      <Users aria-hidden="true" className={cn(icon, "size-4")} />
-      {label}
-    </span>
-  );
-}

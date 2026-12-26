@@ -47,6 +47,8 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface-amoled: var(--surface-amoled);
+  --color-surface-elevated: var(--surface-elevated);
   --color-dialog: var(--dialog);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
