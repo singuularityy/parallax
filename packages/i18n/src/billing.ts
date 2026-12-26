@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import { msg, ph, plural, t } from "@lingui/core/macro";
 import type {
+  AgentActivity,
   BillingStatus,
   SpendingLimit,
   SpendingPeriod,
@@ -8,7 +9,7 @@ import type {
 } from "@rakazo/contracts";
 import { planUsageMultiple } from "@rakazo/contracts";
 import { billingDate, formatMinorAmount, futureTimeUntilParts } from "@rakazo/core";
-import { usageModelKey } from "@rakazo/core/usage-model-labels";
+import { usageFormatters, usageModelKey, usageModelLabels } from "@rakazo/core/usage-model-labels";
 
 /**
  * Prices and billing dates both apps show, kept here so they read the same on each. Static
@@ -145,4 +146,57 @@ export function spendingSpentSummary(
   if (period === "week") return t`${ph({ amount: shown })} spent this week`;
   if (period === "month") return t`${ph({ amount: shown })} spent this month`;
   return t`${ph({ amount: shown })} spent`;
+}
+
+export function agentActivityRows(
+  agents: AgentActivity,
+  locale: string,
+  catalog: Parameters<typeof usageModelLabels>[1],
+  customNames?: ReadonlyMap<string, string>,
+) {
+  const { figure } = usageFormatters(locale, "day");
+  const date = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  const usage = (row: AgentActivity[number]["models"][number] | AgentActivity[number]) => {
+    const tokens = figure(row, "totalTokens");
+    return [t`${tokens} tokens`, figure(row, "costUsd")].join(" · ");
+  };
+  const status = {
+    completed: t`Succeeded`,
+    failed: t`Failed`,
+    cancelled: t`Cancelled`,
+    leased: t`Starting`,
+    queued: t`Queued`,
+    running: t`Running`,
+    waiting_input: t`Waiting for input`,
+    waiting_takeover: t`Waiting for takeover`,
+  };
+  return agents.map((agent) => {
+    const labels = usageModelLabels(
+      agent.models,
+      catalog,
+      t`Unlisted model`,
+      customNames,
+      t`All models`,
+    );
+    const run = agent.lastRun;
+    return {
+      id: agent.id,
+      name: agent.name,
+      total: usage(agent),
+      last: run ? [status[run.status], date.format(new Date(run.at))].join(" · ") : t`No runs yet`,
+      models: agent.models.map((model) => {
+        const key = usageModelKey(model);
+        return {
+          key,
+          label: labels.byKey.get(key)!.label,
+          total: agent.models.length > 1 ? usage(model) : null,
+        };
+      }),
+    };
+  });
 }

@@ -1,4 +1,11 @@
-import type { Actor, UsageBreakdown, UsageBreakdownInput, UsageFigure } from "@rakazo/contracts";
+import type {
+  Actor,
+  AgentActivity,
+  RunStatus,
+  UsageBreakdown,
+  UsageBreakdownInput,
+  UsageFigure,
+} from "@rakazo/contracts";
 import { MediaModelRoleSchema } from "@rakazo/contracts";
 import { validTimezoneOrUtc, wallClock, zonedDateTime } from "@rakazo/core";
 import type { PrismaClient } from "../database/client.js";
@@ -339,4 +346,66 @@ async function breakdown(
       ...totalsOf(bot),
     })),
   };
+}
+
+export async function readAgentActivity(
+  prisma: PrismaClient,
+  { userId, spaceId }: Actor,
+): Promise<AgentActivity> {
+  const since = await usageWindowStart(prisma, userId, 1);
+  const rows = await prisma.$queryRaw<
+    {
+      id: string;
+      name: string;
+      at: Date | null;
+      status: RunStatus | null;
+      provider: string | null;
+      model: string | null;
+      totalTokens: number | null;
+      totalComplete: boolean | null;
+      costUsd: number | null;
+      costComplete: boolean | null;
+    }[]
+  >(Prisma.sql`
+    WITH daily AS (
+      SELECT u."botId", u.provider, u.model,
+        SUM(u."totalTokens")::float8 AS "totalTokens",
+        BOOL_AND(u."totalTokens" IS NOT NULL OR ${isMedia}) AS "totalComplete",
+        SUM(u."costUsd")::float8 AS "costUsd",
+        BOOL_AND(u."costUsd" IS NOT NULL) AS "costComplete"
+      FROM usage_records u
+      WHERE u."spaceId" = ${spaceId} AND u."userId" = ${userId}
+        AND u."fundingSource" = 'customer' AND u."createdAt" BETWEEN ${since} AND ${new Date()}
+      GROUP BY GROUPING SETS ((u."botId"), (u."botId", u.provider, u.model))
+    )
+    SELECT b.id, b.name, latest.at, latest.status, d.*
+    FROM bots b
+    LEFT JOIN LATERAL (
+      SELECT COALESCE(r."startedAt", r."createdAt") AS at, r.status FROM runs r
+      WHERE r."botId" = b.id AND r."userId" = ${userId} AND r."spaceId" = ${spaceId}
+      ORDER BY r."createdAt" DESC, r.id DESC LIMIT 1
+    ) latest ON true
+    LEFT JOIN daily d ON d."botId" = b.id
+    WHERE b."spaceId" = ${spaceId} AND b."userId" = ${userId} AND b."archivedAt" IS NULL
+    ORDER BY latest.at DESC NULLS LAST, b.name, b.id, d.provider NULLS FIRST, d.model
+  `);
+  const agents: AgentActivity = [];
+  for (const row of rows) {
+    const figures = knownFigures({
+      totalTokens: { sum: row.totalTokens, complete: row.totalComplete },
+      costUsd: { sum: row.costUsd, complete: row.costComplete },
+    });
+    if (row.provider === null || row.model === null) {
+      agents.push({
+        id: row.id,
+        name: row.name,
+        lastRun: row.at && row.status ? { at: row.at.toISOString(), status: row.status } : null,
+        ...(row.totalComplete == null ? { totalTokens: 0, costUsd: 0 } : figures),
+        models: [],
+      });
+    } else {
+      agents.at(-1)!.models.push({ provider: row.provider, model: row.model, ...figures });
+    }
+  }
+  return agents;
 }

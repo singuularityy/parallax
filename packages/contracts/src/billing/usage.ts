@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { Id } from "../ids.js";
+import { Id, RunStatus } from "../ids.js";
 
 export const UsageRecordSchema = z.object({
   id: Id,
@@ -187,3 +187,18 @@ export function planUsagePercent(plans: readonly PlanLimits[]): number | null {
     ...readable.map((plan) => Math.max(...plan.windows.map((window) => window.usedPercent))),
   );
 }
+
+const AgentFigures = z.object({
+  totalTokens: z.number().nullable(),
+  costUsd: z.number().nullable(),
+  partial: PartialFiguresSchema,
+});
+export const AgentActivitySchema = z.array(
+  AgentFigures.extend({
+    id: Id,
+    name: z.string(),
+    lastRun: z.object({ at: z.string(), status: RunStatus }).nullable(),
+    models: z.array(AgentFigures.extend({ provider: z.string(), model: z.string() })),
+  }),
+);
+export type AgentActivity = z.infer<typeof AgentActivitySchema>;

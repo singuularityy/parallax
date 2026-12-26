@@ -1,7 +1,12 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { UsageBreakdown, UsageBreakdownInput, UsageSummary } from "@rakazo/contracts";
+import type {
+  AgentActivity,
+  UsageBreakdown,
+  UsageBreakdownInput,
+  UsageSummary,
+} from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionCookieHeader } from "../index.js";
@@ -142,6 +147,22 @@ describeBreakdown("usage.breakdown", () => {
         costUsd: 99,
       },
     });
+
+    const activity = await rpc<AgentActivity>(app, cookie, "usage/agents", {});
+    expect(activity.find((agent) => agent.id === alpha.id)).toMatchObject({
+      lastRun: null,
+      totalTokens: 190,
+      models: [
+        { model: "m1", totalTokens: 130 },
+        { model: "m2", totalTokens: 60, costUsd: 0.005 },
+      ],
+    });
+    expect(activity.find((agent) => agent.id === beta.id)).toMatchObject({
+      totalTokens: 0,
+      costUsd: 0,
+      models: [],
+    });
+    expect(activity.some((agent) => agent.id === otherBot.id || agent.id === gone.id)).toBe(false);
 
     const get = (input: Partial<UsageBreakdownInput>) =>
       rpc<UsageBreakdown>(app, cookie, "usage/breakdown", input);
@@ -383,6 +404,11 @@ describeBreakdown("usage.breakdown", () => {
     const helper = await run(null, first.id);
     const helperOfHelper = await run(null, helper.id);
     const chatHelper = await run(null, chat.id);
+    const activity = await rpc<AgentActivity>(app, cookie, "usage/agents");
+    expect(activity.find((agent) => agent.id === bot.id)?.lastRun).toEqual({
+      status: "completed",
+      at: chatHelper.createdAt.toISOString(),
+    });
     const record = (
       runId: string | null,
       parentRunId: string | null,

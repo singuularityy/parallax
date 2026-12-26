@@ -13,6 +13,7 @@ import {
   LISTED_ARTIFACT,
   MEDIA_OPERATION_KINDS,
   memberVisibleWhere,
+  readAgentActivity,
   readUsageBreakdown,
 } from "@rakazo/db";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
@@ -154,6 +155,9 @@ export function contentRoutes(ctx: RouterContext) {
       }),
     },
     usage: {
+      agents: authed.usage.agents.handler(({ context }) =>
+        readAgentActivity(deps.prisma, context.actor),
+      ),
       list: authed.usage.list.handler(async ({ context }) => {
         const rows = await deps.prisma.usageRecord.findMany({
           where: {

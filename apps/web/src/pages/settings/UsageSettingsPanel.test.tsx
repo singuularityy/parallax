@@ -85,6 +85,7 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
       },
     },
     usage: {
+      agents: { queryOptions: () => ({ queryKey: ["agent-activity"], queryFn: async () => [] }) },
       breakdown: {
         queryOptions: ({ input }: { input: unknown }) => ({
           queryKey: ["usage-breakdown", input],

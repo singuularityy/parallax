@@ -12,6 +12,7 @@ import {
   HeldCreditAmountSchema,
   isCancelledTrial,
   ModelCreditAmountSchema,
+  OPENAI_COMPATIBLE_PROVIDER_ID,
   offeredCreditAmounts,
 } from "@rakazo/contracts";
 import {
@@ -21,22 +22,26 @@ import {
   tierPriceCents,
 } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
+import { customUsageNames, usageModelCatalog } from "@rakazo/core/usage-model-labels";
 import {
+  agentActivityRows,
   formatBillingAmount,
   formatBillingDate,
   formatMonthlyPrice,
   planUsageLabel,
 } from "@rakazo/i18n/billing";
 import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
+import { darkTokens, mobileRadius } from "@rakazo/ui-tokens";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Alert, ScrollView, Share, StyleSheet } from "react-native";
+import { Alert, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import {
   SettingsGroup,
   SettingsRow,
   useStackedSettings,
 } from "../../components/settings/settings-group";
 import { selectedSpaceId } from "../../lib/api/api";
+import { useSpaceChanges } from "../../lib/api/roster-signals";
 import { currentPlan, openBillingPage, planEndsAt } from "../../lib/billing/billing";
 import { rememberReferral } from "../../lib/billing/referral";
 import { useWebCheckout } from "../../lib/billing/store-billing";
@@ -286,6 +291,7 @@ export default function BillingScreen() {
           />
         ) : null}
       </SettingsGroup>
+      <AgentActivityCard space={space} />
       {status.computerHoursLeft != null ? (
         <SettingsGroup
           footer={
@@ -532,4 +538,68 @@ export default function BillingScreen() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 32, gap: 28 },
   compactContent: { paddingHorizontal: 8 },
+});
+
+function AgentActivityCard({ space }: { space: string | undefined }) {
+  const { t, i18n } = useLingui();
+  const activity = useScreenQuery(rpcQuery("usage/agents", undefined, space));
+  useSpaceChanges("runs", () => activity.refetch(), useIsFocused(), { onForeground: false });
+  const catalog = useScreenQuery(rpcQuery("models/list", undefined, space));
+  const media = useScreenQuery(rpcQuery("models/media", {}, space));
+  const credentials = useScreenQuery(rpcQuery("models/credentials", undefined, space), {
+    enabled:
+      activity.data?.some((agent) =>
+        agent.models.some((model) => model.provider === OPENAI_COMPATIBLE_PROVIDER_ID),
+      ) ?? false,
+  });
+  return (
+    <View style={activityStyles.card}>
+      <Text style={activityStyles.title}>{t`Agents today · Current space`}</Text>
+      {activity.isError || !activity.data?.length ? (
+        <Text style={activityStyles.detail}>
+          {activity.isError
+            ? t`Could not load agent activity`
+            : activity.isPending
+              ? t`Loading…`
+              : t`No agents yet`}
+        </Text>
+      ) : (
+        agentActivityRows(
+          activity.data,
+          i18n.locale,
+          usageModelCatalog(catalog.data, media.data),
+          customUsageNames(credentials.data),
+        ).map((agent) => (
+          <View key={agent.id} style={activityStyles.row}>
+            <Text style={activityStyles.title}>
+              {agent.name} · {agent.total}
+            </Text>
+            <Text style={activityStyles.detail}>{agent.last}</Text>
+            {agent.models.map((model) => (
+              <Text key={model.key} style={activityStyles.detail}>
+                {model.total ? [model.label, model.total].join(" · ") : model.label}
+              </Text>
+            ))}
+          </View>
+        ))
+      )}
+    </View>
+  );
+}
+
+const activityStyles = StyleSheet.create({
+  card: {
+    backgroundColor: darkTokens.surfaceAmoled,
+    borderRadius: mobileRadius.group,
+    padding: 16,
+    gap: 14,
+  },
+  row: { gap: 4 },
+  title: { color: darkTokens.foreground, fontSize: 15, fontWeight: "600" },
+  detail: {
+    color: darkTokens.foreground,
+    opacity: 0.78,
+    fontSize: 13,
+    fontVariant: ["tabular-nums"],
+  },
 });

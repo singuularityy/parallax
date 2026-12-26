@@ -10,7 +10,8 @@ import {
   usageModelKey,
   usageModelLabels,
 } from "@rakazo/core/usage-model-labels";
-import { customUsageNote } from "@rakazo/i18n/billing";
+import { agentActivityRows, customUsageNote } from "@rakazo/i18n/billing";
+import { darkTokens } from "@rakazo/ui-tokens";
 import {
   Field,
   FieldLabel,
@@ -75,6 +76,7 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
       data?.modelOptions.some((row) => row.provider === OPENAI_COMPATIBLE_PROVIDER_ID) ?? false,
   });
   const customNames = useMemo(() => customUsageNames(credentials), [credentials]);
+  const activity = useQuery(queries.usage.agents.queryOptions());
   const catalogQuery = useQuery(queries.models.list.queryOptions());
   const { data: media } = useQuery(queries.models.media.queryOptions({ input: {} }));
   const catalog = useMemo(
@@ -136,6 +138,40 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
       data-testid="usage-settings"
       className="space-y-4 outline-none"
     >
+      <section
+        className="space-y-3 rounded-xl p-4 text-sm tabular-nums"
+        style={{ backgroundColor: darkTokens.surfaceAmoled, color: darkTokens.foreground }}
+      >
+        <h3 className="font-semibold">
+          <Trans>Agents today · Current space</Trans>
+        </h3>
+        {activity.isError ? (
+          <Trans>Could not load agent activity</Trans>
+        ) : activity.isPending ? (
+          <Trans>Loading…</Trans>
+        ) : activity.data.length === 0 ? (
+          <Trans>No agents yet</Trans>
+        ) : (
+          agentActivityRows(activity.data, i18n.locale, catalog, customNames).map((agent) => (
+            <div key={agent.id} className="space-y-1 wrap-anywhere">
+              <div className="flex flex-wrap justify-between gap-x-3 font-medium">
+                <span>{agent.name}</span>
+                <span>{agent.total}</span>
+              </div>
+              <div className="text-xs opacity-75">{agent.last}</div>
+              {agent.models.map((model) => (
+                <div
+                  className="flex flex-wrap justify-between gap-x-3 text-xs opacity-80"
+                  key={model.key}
+                >
+                  <span>{model.label}</span>
+                  {model.total && <span>{model.total}</span>}
+                </div>
+              ))}
+            </div>
+          ))
+        )}
+      </section>
       <div className="flex flex-wrap items-end gap-3">
         {spaces.length > 1 ? (
           <Field className="min-w-[180px] flex-1">

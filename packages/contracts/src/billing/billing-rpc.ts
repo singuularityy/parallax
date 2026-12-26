@@ -23,6 +23,7 @@ import {
   SpendingStatusSchema,
 } from "./payments.js";
 import {
+  AgentActivitySchema,
   PlanLimitsInputSchema,
   PlanLimitsSchema,
   UsageBreakdownInputSchema,
@@ -146,6 +147,7 @@ export const billingRpc = {
     revoke: oc.input(z.object({ id: Id })).output(AccessGrantSchema),
   },
   usage: {
+    agents: oc.output(AgentActivitySchema),
     list: oc.output(z.array(UsageRecordSchema)),
     summary: oc.output(UsageSummarySchema),
     breakdown: oc.input(UsageBreakdownInputSchema).output(UsageBreakdownSchema),

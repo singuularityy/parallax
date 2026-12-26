@@ -909,6 +909,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["pages/readCollection"],
       ["pages/writeCollection"],
       ["pages/followCollections"],
+      ["usage/agents"],
       ["usage/list"],
       ["usage/summary"],
       ["usage/limits"],
