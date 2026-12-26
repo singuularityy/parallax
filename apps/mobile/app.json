@@ -225,6 +225,10 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/327e9e2f-29c5-42ff-a078-42d4c8b19185",
+      "checkAutomatically": "ON_LOAD"
     }
   }
 }
