@@ -23,6 +23,8 @@ export type ChatMarkdownProps = {
   renderMention?: (id: string, name: string) => ReactNode;
   /** Opens a page linked as `[title](page:<pageId>)`; without it the title stays plain text. */
   onOpenPage?: (pageId: string) => void;
+  /** Draws a supported agent card fence on the platform's native surface. */
+  renderAgentCard?: (language: string, source: string) => ReactNode | undefined;
 };
 
 const PAGE_URL_PATTERN = /^page:([A-Za-z0-9_-]{1,64})$/;

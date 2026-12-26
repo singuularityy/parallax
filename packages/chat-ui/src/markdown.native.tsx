@@ -17,6 +17,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
   streaming = false,
   mentionLink,
   onOpenPage,
+  renderAgentCard,
   palette = darkTokens,
   colorScheme = "dark",
 }: Omit<ChatMarkdownProps, "renderMention"> & {
@@ -43,6 +44,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
             fenceStyles={fenceStyles}
             mentionLink={mentionLink}
             onOpenPage={onOpenPage}
+            renderAgentCard={renderAgentCard}
             onOpenLink={openLink}
           />
         </DiagramSurfaceContext.Provider>

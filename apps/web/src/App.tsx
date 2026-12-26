@@ -122,6 +122,7 @@ const CollectionsPage = lazyComponent(() =>
 const MailPage = lazyComponent(() =>
   import("./pages/space/Mail").then((module) => module.MailPage),
 );
+const TodayPage = lazyComponent(() => import("./pages/Today").then((module) => module.TodayPage));
 const AdminDefaultsPage = lazyComponent(() =>
   import("./pages/auth/AdminDefaultsPage").then((module) => module.AdminDefaultsPage),
 );
@@ -549,6 +550,7 @@ function SessionApp() {
                 }
               >
                 <Route element={<AppRailLayout apps={workspaceApps} />}>
+                  <Route path="/app/today" element={<TodayPage />} />
                   <Route path="/app" element={<ShellPage />} />
                   <Route path="/app/g/:groupId" element={<ShellPage />} />
                   <Route path="/app/:botId" element={<ShellPage />} />

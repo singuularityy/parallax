@@ -36,6 +36,8 @@ import {
   CopyTextFallback,
   useCopyText,
 } from "@rakazo/ui-web";
+import { parseAtlasCard, parseHermesCard } from "./agent-card";
+import { AtlasCard, HermesCard } from "./agent-cards.web";
 import { CalendarCard } from "./calendar-card";
 import { isClosedStreamingFence, parseCalendarFence } from "./calendar-event";
 import { CheckIcon, CopyIcon, GlobeIcon, ImageIcon } from "./icons";
@@ -243,6 +245,12 @@ function MarkdownPre({
   );
   const calendarEvent = diagram === undefined && closed ? parseCalendarFence(language, code) : null;
   if (calendarEvent) return <CalendarCard event={calendarEvent} />;
+  if (diagram === undefined && closed) {
+    const hermesCard = parseHermesCard(language, code);
+    if (hermesCard) return <HermesCard data={hermesCard} />;
+    const atlasCard = parseAtlasCard(language, code);
+    if (atlasCard) return <AtlasCard data={atlasCard} />;
+  }
   if (diagram === undefined || !closed) return codeBlock;
   return <MermaidDiagram source={diagram} fallback={codeBlock} />;
 }

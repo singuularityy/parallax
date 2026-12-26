@@ -796,6 +796,7 @@ function LayoutContent() {
                         })}
                       />
                       <Stack.Screen name="routines" options={glassHeaderOptions(t`Routines`)} />
+                      <Stack.Screen name="today" options={glassHeaderOptions(t`Today`)} />
                       <Stack.Screen name="routine" options={glassHeaderOptions(t`Routine`)} />
                       <Stack.Screen
                         name="routine-runs"

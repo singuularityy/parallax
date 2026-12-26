@@ -174,6 +174,9 @@ export function InboxHeader({
           >
             <NativeSymbol ios="magnifyingglass" android="search" size={19} />
           </HeaderButton>
+          <HeaderButton accessibilityLabel={t`Today`} onPress={() => router.push("/today")}>
+            <NativeSymbol ios="sun.max" android="sunny-outline" size={19} />
+          </HeaderButton>
         </GlassSurface>
         <GlassSurface shape="circle" style={styles.headerCircle} fallbackStyle={styles.headerFill}>
           <MenuView

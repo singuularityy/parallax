@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { WorkspaceAppDescriptor, WorkspaceAppId } from "@rakazo/contracts";
 import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
 import { Button, buttonVariants, cn, TooltipProvider } from "@rakazo/ui-web";
-import { Calendar, Mail, MessagesSquare, SquareKanban, Table2 } from "lucide-react";
+import { Calendar, Mail, MessagesSquare, SquareKanban, Sun, Table2 } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { createContext, Suspense, use, useLayoutEffect, useMemo, useRef } from "react";
 import { Link, matchPath, Outlet, useLocation } from "react-router-dom";
@@ -133,6 +133,9 @@ function AppRail({
         {organizations.length > 0 && hasApps ? (
           <div className="my-1 w-9 border-t border-sidebar-border" />
         ) : null}
+        <RailLink to="/app/today" label={t`Today`} active={pathname === "/app/today"}>
+          <Sun strokeWidth={1.75} />
+        </RailLink>
         {hasApps ? (
           <>
             <RailLink to="/app" label={t`Chats`} active={activeAppId === null}>
