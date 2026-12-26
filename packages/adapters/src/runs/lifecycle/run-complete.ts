@@ -27,6 +27,7 @@ import {
   returnDelegatedReplyQuietly,
 } from "../../messaging/bot-messages.js";
 import { BROADCAST_TEAM_CHAT_REPLY } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { notifyApproval } from "../../notifications/today-push.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
@@ -277,8 +278,20 @@ export async function completeRun(
     );
   }
   const notifyBody = completionNotificationPreview(text);
+  const briefingItems =
+    completed.messageId && visibleBlocks.some((b) => b.kind === "text" && b.text.includes("```"))
+      ? await bestEffort(
+          "read briefing actions",
+          deps.prisma.agentBriefingItem.findMany({
+            where: { messageId: completed.messageId, userId: run.userId, spaceId: run.spaceId },
+          }),
+        )
+      : undefined;
+  if (briefingItems)
+    for (const item of briefingItems) void bestEffort("approval push", notifyApproval(deps, item));
   // Agent-to-agent work the chat stays read for is not news to the user either.
   if (
+    !briefingItems?.length &&
     runSendsFinishNotification(run.trigger) &&
     marksUnread &&
     notifyBody &&

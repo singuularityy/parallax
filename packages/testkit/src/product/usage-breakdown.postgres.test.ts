@@ -58,6 +58,80 @@ describeBreakdown("usage.breakdown", () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it("deduplicates morning, actionable and upcoming event pushes across replicas", async () => {
+    const { sendTodayNotices } = await import("@rakazo/adapters");
+    const cookie = await signup(app, `today-push-${stamp}@rakazo.test`, "Reader");
+    const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
+      name: "Nexus",
+      title: "",
+      description: "",
+      instructions: "",
+      notifyOnFinish: false,
+    });
+    const { userId, spaceId } = await prisma.bot.update({
+      where: { id: bot.id },
+      data: { conversationMode: "private" },
+    });
+    await prisma.user.update({
+      where: { id: userId },
+      data: { labs: ["calendar"], timezone: "Asia/Riyadh" },
+    });
+    await rpc(app, cookie, "notifications/registerPush", {
+      token: `ExponentPushToken[test-${stamp}]`,
+    });
+    const now = new Date("2031-01-02T05:00:00Z");
+    for (const mins of [15, 16]) {
+      await rpc(app, cookie, "calendar/createEntry", {
+        title: "Private",
+        startsAt: new Date(+now + mins * 60000).toISOString(),
+      });
+    }
+    const { briefingData } = await import("@rakazo/db");
+    for (const importance of ["urgent", "normal", "high"] as const) {
+      await prisma.agentBriefingItem.create({
+        data: {
+          userId,
+          spaceId,
+          botId: bot.id,
+          sourceKey: importance,
+          createdAt: now,
+          ...briefingData({
+            title: "Private",
+            summary: "Private",
+            importance,
+            actions: [{ actionType: "approval", draft: "Private" }],
+          }),
+          ...(importance === "high" ? { archived: true } : {}),
+        },
+      });
+    }
+    const sent: string[] = [];
+    const dispatch = () =>
+      sendTodayNotices(
+        {
+          prisma,
+          notifications: {
+            describe: () => ({
+              id: "test",
+              adapterVersion: "1",
+              contractVersion: "1",
+              capabilities: { push: true, email: false },
+            }),
+            send: async (message, context) => {
+              if (context.userId === userId) {
+                expect(message.body).not.toContain("Private");
+                sent.push(message.destination ?? "");
+              }
+            },
+          },
+        },
+        new AbortController().signal,
+        now,
+      );
+    await Promise.all([dispatch(), dispatch()]);
+    expect(sent.sort()).toEqual(["/calendar", "/today", "/today"]);
+    await rpc(app, cookie, "notifications/unregisterPush");
+  });
   it("projects completed cards into the private digest and creates one calendar event", async () => {
     const cookie = await signup(app, `digest-${stamp}@rakazo.test`, "Digest");
     const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {

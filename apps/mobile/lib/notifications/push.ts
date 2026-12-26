@@ -18,6 +18,11 @@ async function notificationsAllowed() {
 }
 
 export async function registerPushToken() {
+  if (Platform.OS === "android")
+    await Notifications.setNotificationChannelAsync("today", {
+      name: "اليوم",
+      importance: Notifications.AndroidImportance.HIGH,
+    });
   if (!(await notificationsAllowed())) return;
   try {
     const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;

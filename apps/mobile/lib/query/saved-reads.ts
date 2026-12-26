@@ -5,6 +5,7 @@ import { identityLabels } from "@rakazo/i18n/identity-display";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import { Directory, File, Paths } from "expo-file-system";
+import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 import { currentApiBase } from "../api/api";
 import type { SavedVerifiedScope } from "../api/session";
@@ -30,6 +31,9 @@ export type RpcReadMeta = {
  * version) and `me` (Labs sends its whole list back) stay in memory.
  */
 const SAVED_PROCEDURES: ReadonlySet<RpcPath> = new Set<RpcPath>([
+  "briefing/list",
+  "calendar/range",
+  "usage/agents",
   // Integrations
   "connections/catalog",
   "connections/list",
@@ -73,7 +77,31 @@ function outputSchema(proc: RpcPath): Schema | undefined {
 
 function readMeta(query: Query): RpcReadMeta | null {
   const meta = query.meta?.rpc as RpcReadMeta | undefined;
+  if (
+    meta?.proc === "briefing/list" &&
+    (!meta.input ||
+      typeof meta.input !== "object" ||
+      !("saved" in meta.input) ||
+      "messageId" in meta.input ||
+      "before" in meta.input)
+  )
+    return null;
+  if (meta?.proc === "calendar/range") {
+    const range = meta.input as { from: string; to: string };
+    const duration = Date.parse(range.to) - Date.parse(range.from);
+    if (!(duration >= 23 * 3600000 && duration <= 25 * 3600000)) return null;
+  }
   return meta && SAVED_PROCEDURES.has(meta.proc) ? meta : null;
+}
+
+// Keep only one verified snapshot per surface. Drafts and calendar details never enter the file cache.
+const privateSlots = ["today.active", "today.saved", "today.calendar", "today.usage"] as const;
+function privateSlot(meta: RpcReadMeta) {
+  if (meta.proc === "briefing/list")
+    return (meta.input as { saved: boolean }).saved ? privateSlots[1] : privateSlots[0];
+  if (meta.proc === "calendar/range") return privateSlots[2];
+  if (meta.proc === "usage/agents") return privateSlots[3];
+  return null;
 }
 
 /** The read's scope is still the one shown: same server and session. */
@@ -129,8 +157,15 @@ async function paint(query: Query, meta: RpcReadMeta, undisturbed: () => boolean
   if (space === null) return;
   clearLegacy();
   const target = savedFile(meta, user, space);
-  if (!target?.file.exists || target.file.size > SAVED_READ_MAX_BYTES) return;
-  const envelope = SavedFileSchema.safeParse(JSON.parse(target.file.textSync()));
+  if (!target) return;
+  const slot = privateSlot(meta);
+  const text = slot
+    ? await SecureStore.getItemAsync(slot)
+    : target.file.exists && target.file.size <= SAVED_READ_MAX_BYTES
+      ? target.file.textSync()
+      : null;
+  if (!text) return;
+  const envelope = SavedFileSchema.safeParse(JSON.parse(text));
   if (!envelope.success || envelope.data.key !== target.key) return;
   const saved = envelope.data;
   // An answer saved by an older app, or from a server that changed, is a cold miss.
@@ -168,6 +203,15 @@ async function save(query: Query, meta: RpcReadMeta, data: unknown): Promise<voi
   if (new TextEncoder().encode(text).length > SAVED_READ_MAX_BYTES) return;
   clearLegacy();
   if (!isCurrent(meta) || latestSave.get(query.queryHash) !== started) return;
+  const slot = privateSlot(meta);
+  if (slot) {
+    if (new TextEncoder().encode(text).length > 256 * 1024) {
+      await SecureStore.deleteItemAsync(slot);
+      return;
+    }
+    await SecureStore.setItemAsync(slot, text);
+    return;
+  }
   if (!target.directory.exists) target.directory.create({ intermediates: true, idempotent: true });
   // The reads seen longest ago make room for this one.
   // An interrupted overwrite can leave the file empty.
@@ -212,6 +256,8 @@ export function clearSavedReads(): void {
   onDisk.clear();
   latestSave.clear();
   folder.clear();
+  for (const slot of privateSlots)
+    void bestEffort("forget today cache", SecureStore.deleteItemAsync(slot));
 }
 
 function clearLegacy(): void {

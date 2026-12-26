@@ -129,6 +129,7 @@ export const AgentActionSchema = z.discriminatedUnion("actionType", [
   z.object({ actionType: z.literal("archive") }),
 ]);
 export const AgentCardSchema = z.object({
+  importance: z.enum(["low", "normal", "high", "urgent"]).optional(),
   title: textField.max(160),
   summary: textField,
   detail: textField.optional(),
@@ -215,6 +216,7 @@ export function parseAgentCard(language: string, source: string): AgentCardData 
         mail
           ? {
               title: mail.title,
+              importance: mail.importance,
               summary: mail.summary,
               detail: [
                 mail.source,

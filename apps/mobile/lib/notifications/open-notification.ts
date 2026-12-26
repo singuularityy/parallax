@@ -88,7 +88,13 @@ export async function openNotificationResponse(
   const previous = responseStates.get(key);
   if (previous === "claimed") return false;
   const target = notificationResponseRoute(response, Notifications.DEFAULT_ACTION_IDENTIFIER);
-  if (!target) return false;
+  const data = response.notification.request.content.data;
+  const destination =
+    response.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER &&
+    (data?.destination === "/today" || data?.destination === "/calendar")
+      ? data.destination
+      : null;
+  if (!target && !destination) return false;
   // Claim before the session read so a cold-start hook and the tap listener
   // cannot both open the same response.
   const currentGeneration = currentSessionGeneration();
@@ -120,7 +126,18 @@ export async function openNotificationResponse(
       }
       return false;
     }
-    openNotificationThread(navigation, target);
+    if (destination) {
+      if (typeof data?.spaceId === "string" && data.spaceId) {
+        const { selectSpaceAcrossOrganizations } = await import("../spaces/organizations");
+        if (
+          generation !== currentSessionGeneration() ||
+          !(await selectSpaceAcrossOrganizations(data.spaceId))
+        )
+          return false;
+      }
+      closeSettingsSheet();
+      router.push(destination);
+    } else if (target) openNotificationThread(navigation, target);
   } catch {
     if (generation === currentSessionGeneration()) responseStates.set(key, generation);
     return false;

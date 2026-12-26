@@ -39,6 +39,8 @@ vi.mock("expo-secure-store", () => ({
   deleteItemAsync: vi.fn((key: string) => native.run(() => void native.store.delete(key))),
 }));
 vi.mock("expo-notifications", () => ({
+  AndroidImportance: { HIGH: 4 },
+  setNotificationChannelAsync: vi.fn(),
   getPermissionsAsync: vi.fn(),
   requestPermissionsAsync: vi.fn(),
   getExpoPushTokenAsync: vi.fn(async () => ({ data: "ExponentPushToken[fake]" })),

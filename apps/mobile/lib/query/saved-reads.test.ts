@@ -390,3 +390,46 @@ it("restores the previous answer after an interrupted overwrite", async () => {
   await answerAndSave(read, [app]);
   expect(JSON.parse([...state.files.values()][0]!).data).toEqual([app]);
 });
+
+const vault = vi.hoisted(() => new Map<string, string>());
+vi.mock("expo-secure-store", () => ({
+  getItemAsync: async (key: string) => vault.get(key) ?? null,
+  setItemAsync: async (key: string, value: string) => {
+    vault.set(key, value);
+  },
+  deleteItemAsync: async (key: string) => {
+    vault.delete(key);
+  },
+}));
+it("restores private Today reads while offline and excludes a replacement user", async () => {
+  vault.clear();
+  const today = () => rpcQuery("briefing/list", { saved: false });
+  const saved = () => rpcQuery("briefing/list", { saved: true });
+  const day = () =>
+    rpcQuery("calendar/range", {
+      from: "2030-01-01T00:00:00.000Z",
+      to: "2030-01-02T00:00:00.000Z",
+    });
+  for (const read of [today(), saved(), day(), rpcQuery("usage/agents")]) {
+    state.rpc.mockResolvedValueOnce([]);
+    await queryClient.fetchQuery(read as FetchQueryOptions);
+  }
+  await vi.waitFor(() => expect(vault.size).toBe(4));
+  expect(state.files.size).toBe(0);
+  relaunch();
+  const views = [open(today()), open(saved()), open(day()), open(rpcQuery("usage/agents"))];
+  await vi.waitFor(() =>
+    expect(
+      views.every(
+        (view) => view.getCurrentResult().isFetching && view.getCurrentResult().data !== undefined,
+      ),
+    ).toBe(true),
+  );
+  relaunch();
+  if (state.verified) state.verified.userId = "user-b";
+  const other = open(saved());
+  await flush();
+  expect(other.getCurrentResult().data).toBeUndefined();
+  clearSavedReads();
+  expect(vault.size).toBe(0);
+});

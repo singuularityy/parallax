@@ -1,6 +1,7 @@
 import type { ChatAlert } from "@rakazo/contracts";
 
 export interface NotificationMessage {
+  destination?: "/today" | "/calendar";
   /**
    * Verified sender metadata. `avatar` is a bounded thumbnail at most 96px, base64 encoded;
    * `avatarLarge` is the same drawing at up to 120px for devices that draw the sender larger

@@ -2,9 +2,10 @@ import { useLingui } from "@lingui/react/macro";
 import { darkTokens, mobileRadius } from "@rakazo/ui-tokens";
 import { useIsFocused, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BriefingCard } from "../components/cards/briefing-card";
+import { isServerReachable, subscribeServerReachable } from "../lib/api/api";
 import { useSpaceChanges } from "../lib/api/roster-signals";
 import { useSideInsets } from "../lib/layout/side-insets";
 import { useScreenHeader } from "../lib/navigation/screen-header";
@@ -24,8 +25,11 @@ export default function TodayScreen() {
   const router = useRouter();
   const focused = useIsFocused();
   const insets = useSideInsets();
+  const online = useSyncExternalStore(subscribeServerReachable, isServerReachable);
   const [saved, setSaved] = useState(false);
-  const feed = useScreenQuery(rpcQuery("briefing/list", { saved }));
+  const active = useScreenQuery(rpcQuery("briefing/list", { saved: false }));
+  const favorites = useScreenQuery(rpcQuery("briefing/list", { saved: true }));
+  const feed = saved ? favorites : active;
   useScreenHeader({ title: t`Today` });
   useSpaceChanges("runs", () => refreshRpcQueries("usage/agents"), focused, {
     onForeground: false,
@@ -66,7 +70,10 @@ export default function TodayScreen() {
         { paddingLeft: insets.paddingLeft + 16, paddingRight: insets.paddingRight + 16 },
       ]}
     >
-      <Text style={styles.date}>{date}</Text>
+      <Text style={styles.date}>
+        {date}
+        {!online ? ` · ${t`Offline`}` : ""}
+      </Text>
       <Card title={t`Upcoming`}>
         {calendar.isPending ? (
           <Text style={styles.muted}>{t`Loading…`}</Text>
@@ -88,10 +95,12 @@ export default function TodayScreen() {
       </Card>
       <Card title={t`Briefing`}>
         <Action label={saved ? t`Today` : t`Favorites`} onPress={() => setSaved(!saved)} />
-        {feed.isError ? (
+        {feed.isError && !feed.data ? (
           <Action label={t`Retry`} onPress={() => feed.refetch()} />
         ) : feed.data?.length ? (
-          feed.data.map((item) => <BriefingCard key={item.id} item={item} />)
+          feed.data.map((item) => (
+            <BriefingCard key={item.id} item={item} readOnly={!online || feed.isError} />
+          ))
         ) : (
           <Text style={styles.muted}>{feed.isPending ? t`Loading…` : t`No updates`}</Text>
         )}

@@ -62,6 +62,7 @@ import {
   resolveDeploymentModel,
   ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
+  sendTodayNotices,
   startServerFoundation,
   UserDevices,
   verifyModelServesAgents,
@@ -647,6 +648,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     }),
     (error) => getLogger().error("stalled organization deletion failed", error),
   );
+  const stopTodayPush = startPeriodicSweep(
+    (signal) => sendTodayNotices({ prisma, notifications }, signal),
+    (error) => getLogger().error("today push sweep failed", error),
+    30000,
+  );
   const stopExpiringSignInNotices = startPeriodicSweep(
     notifyExpiringModelSignIns({ prisma, secretStore: secrets, events, notifications }),
     (error) => getLogger().error("expiring model sign-in notice sweep failed", error),
@@ -972,7 +978,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
         await oauthLogins.abortAll();
         await stopReferralEmails?.();
         const cacheCleanup = await stoppingHomeCleanup;
-        await Promise.all([stopOrganizationDeletions(), stopExpiringSignInNotices()]);
+        await Promise.all([
+          stopTodayPush(),
+          stopOrganizationDeletions(),
+          stopExpiringSignInNotices(),
+        ]);
         await reconciler?.stop();
         await oauthTokenUpgrade;
         await mcpArgsMove;

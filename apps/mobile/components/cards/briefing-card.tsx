@@ -15,7 +15,8 @@ export default function MessageActionCard({
   const item = matchingItem(rows.data, data);
   return item ? <BriefingCard item={item} /> : <ActionCard data={data} />;
 }
-export function BriefingCard({ item }: { item: BriefingItem }) {
+export function BriefingCard({ item, readOnly }: { item: BriefingItem; readOnly?: boolean }) {
+  if (readOnly) return <ActionCard item={item} data={item.payload} />;
   return (
     <ActionCard
       data={item.payload}

@@ -1,4 +1,4 @@
-import { BotMailProvider, connectedContext } from "@rakazo/adapters";
+import { BotMailProvider, connectedContext, notifyApproval } from "@rakazo/adapters";
 import type { Actor, BriefingItem } from "@rakazo/contracts";
 import { AgentCardSchema, CalendarResults, hasLab } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
@@ -109,6 +109,7 @@ export function briefingRoutes(ctx: RouterContext) {
           skipDuplicates: true,
         });
         const row = await db.findFirstOrThrow({ where: scope, include });
+        void bestEffort("approval push", notifyApproval(deps, row));
         await notify(actor);
         return view(row);
       }),

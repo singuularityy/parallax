@@ -54,6 +54,7 @@ export function expoPushData(
     : undefined;
   return {
     kind: message.kind,
+    ...(message.destination ? { destination: message.destination } : {}),
     ...(sender ? { sender } : {}),
     botId: message.botId,
     threadId: message.threadId,
@@ -356,7 +357,7 @@ export class ExpoPushProvider implements NotificationProvider {
       )) === true;
     return deliveryResult([
       this.deliverPhones(message, context, urgent, sound),
-      this.deliverDesktop(message, context, sound),
+      ...(!message.destination ? [this.deliverDesktop(message, context, sound)] : []),
     ]);
   }
 
@@ -392,11 +393,12 @@ export class ExpoPushProvider implements NotificationProvider {
     const data = expoPushData(message, context.spaceId, randomUUID(), largeAvatar);
     const shared = {
       to: token,
+      ...(message.destination ? { channelId: "today" } : {}),
       collapseId: message.threadId,
       ...(message.badge === undefined ? {} : { badge: message.badge }),
     };
     const build = () =>
-      registration.presentation === "android_sender"
+      registration.presentation === "android_sender" && !message.destination
         ? {
             ...shared,
             ...(urgent ? { priority: "high" } : {}),

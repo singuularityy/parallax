@@ -93,7 +93,9 @@ export function configureForegroundNotifications(): void {
     handleNotification: async ({ request }) => {
       // Finished work is already on screen while the app is open; only questions and failures alert.
       const show =
-        request.content.data?.kind !== "completion" &&
+        (request.content.data?.destination === "/today" ||
+          request.content.data?.destination === "/calendar" ||
+          request.content.data?.kind !== "completion") &&
         !notificationTargetsThread(request.content.data, openThread);
       return {
         shouldShowBanner: show,

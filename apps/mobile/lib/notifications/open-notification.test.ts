@@ -544,3 +544,15 @@ describe("opening a notification tap", () => {
     expect(router.push).toHaveBeenCalledTimes(1);
   });
 });
+
+it.each(["/calendar", "/today"])(
+  "opens %s only for a signed-in notification tap",
+  async (destination) => {
+    vi.mocked(snapshotSessionToken).mockResolvedValue(signedIn);
+    expect(await openNotificationResponse(tap(`open${destination}`, { destination }))).toBe(true);
+    expect(router.push).toHaveBeenCalledWith(destination);
+    expect(
+      await openNotificationResponse(tap(`reject${destination}`, { destination: "/admin" })),
+    ).toBe(false);
+  },
+);
