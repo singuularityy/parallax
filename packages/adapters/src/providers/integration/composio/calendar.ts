@@ -29,6 +29,7 @@ const optionalText = text.nullish();
 const pageSize = 100;
 
 const googleCalendar = z.object({
+  primary: boolean.optional(),
   id,
   summary: optionalText,
   summaryOverride: optionalText,
@@ -212,6 +213,7 @@ async function google(
         name: item.summaryOverride ?? item.summary ?? "",
         timeZone: item.timeZone ?? undefined,
         writable: googleWritable(item.accessRole),
+        ...(item.primary && item.accessRole === "owner" ? { primary: true } : {}),
         accountName: connection.displayName,
       })),
       truncated: Boolean(page.nextPageToken),

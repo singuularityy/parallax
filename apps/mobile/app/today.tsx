@@ -1,14 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { atlasCardFromText, hermesCardFromText } from "@rakazo/chat-ui/agent-card";
 import { darkTokens, mobileRadius } from "@rakazo/ui-tokens";
-import { useQueries } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
-import * as SecureStore from "expo-secure-store";
 import type { ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { AtlasOpportunityCard, HermesMessageCard } from "../components/cards/agent-cards";
-import { rpc } from "../lib/api/api";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { BriefingCard } from "../components/cards/briefing-card";
 import { useSpaceChanges } from "../lib/api/roster-signals";
 import { useSideInsets } from "../lib/layout/side-insets";
 import { useScreenHeader } from "../lib/navigation/screen-header";
@@ -23,29 +19,15 @@ function todayWindow() {
   };
 }
 
-function latestText(
-  snapshot: { messages: Array<{ blocks: Array<{ kind: string; text?: string }> }> } | undefined,
-) {
-  return (
-    snapshot?.messages
-      .at(-1)
-      ?.blocks.map((block) => (block.kind === "text" ? block.text : "") ?? "")
-      .join(" ")
-      .trim() || null
-  );
-}
-
 export default function TodayScreen() {
   const { t, i18n } = useLingui();
   const router = useRouter();
   const focused = useIsFocused();
   const insets = useSideInsets();
-  const [atlasSaved, setAtlasSaved] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const feed = useScreenQuery(rpcQuery("briefing/list", { saved }));
   useScreenHeader({ title: t`Today` });
   useSpaceChanges("runs", () => refreshRpcQueries("usage/agents"), focused, {
-    onForeground: false,
-  });
-  useSpaceChanges("mail", () => refreshRpcQueries("mail/threads"), focused, {
     onForeground: false,
   });
   useSpaceChanges("routines", () => refreshRpcQueries("calendar/range"), focused, {
@@ -54,40 +36,11 @@ export default function TodayScreen() {
   useSpaceChanges("meetings", () => refreshRpcQueries("calendar/range"), focused, {
     onForeground: false,
   });
-  const bots = useScreenQuery(rpcQuery("bots/list"));
   const calendar = useScreenQuery(rpcQuery("calendar/range", todayWindow()));
   const usage = useScreenQuery(rpcQuery("usage/agents"));
-  const mailboxes = useScreenQuery(rpcQuery("mail/mailboxes"));
-  const mailboxId = mailboxes.data?.[0]?.id;
-  const mail = useScreenQuery(
-    rpcQuery("mail/threads", { ...(mailboxId ? { mailboxId } : {}), folder: "inbox", limit: 10 }),
-    { enabled: Boolean(mailboxId) },
-  );
-  const named = useMemo(
-    () => (bots.data ?? []).filter((bot) => /^(hermes|atlas)$/i.test(bot.name.trim())),
-    [bots.data],
-  );
-  const snapshots = useQueries({
-    queries: named.map((bot) => rpcQuery("threads/get", { botId: bot.id })),
-  });
-  const hermesIndex = named.findIndex((bot) => /^hermes$/i.test(bot.name.trim()));
-  const atlasIndex = named.findIndex((bot) => /^atlas$/i.test(bot.name.trim()));
-  const hermes = named[hermesIndex];
-  const atlas = named[atlasIndex];
   const eventRows = (calendar.data ?? [])
     .filter((entry) => !entry.allDay && new Date(entry.startsAt) >= new Date())
     .slice(0, 4);
-  const unread = mail.data?.threads.find((thread) => thread.unread && !thread.archived);
-  const hermesText = latestText(hermes ? snapshots[hermesIndex]?.data : undefined);
-  const atlasText = latestText(atlas ? snapshots[atlasIndex]?.data : undefined);
-  const hermesCard = hermesText ? hermesCardFromText(hermesText) : null;
-  const atlasCard = atlasText ? atlasCardFromText(atlasText) : null;
-  useEffect(() => {
-    if (!atlasCard) return;
-    void SecureStore.getItemAsync(`parallax.favorite.${atlasCard.title}`).then((value) =>
-      setAtlasSaved(value === "1"),
-    );
-  }, [atlasCard?.title]);
   const totals = (usage.data ?? []).reduce(
     (sum, agent) => ({
       tokens: sum.tokens + (agent.totalTokens ?? 0),
@@ -133,97 +86,14 @@ export default function TodayScreen() {
         )}
         <Action label={t`Calendar`} onPress={() => router.push("/calendar")} />
       </Card>
-      <Card title={t`Hermes`}>
-        {hermesCard ? (
-          <>
-            <HermesMessageCard data={hermesCard} />
-            <Action
-              label={t`Review in Hermes`}
-              onPress={() =>
-                hermes && router.push({ pathname: "/thread", params: { botId: hermes.id } })
-              }
-            />
-            <Action label={t`Add to calendar`} onPress={() => router.push("/calendar")} />
-          </>
-        ) : unread ? (
-          <>
-            <Text style={styles.body}>{unread.subject || unread.fromName}</Text>
-            <Text style={styles.muted}>{unread.snippet}</Text>
-            <Text style={styles.caption}>
-              {t`Email`} · {unread.fromName}
-            </Text>
-            <Action label={t`Review message`} onPress={() => router.push("/mail")} />
-            <Action
-              label={t`Archive`}
-              onPress={() => {
-                if (!mailboxId) return;
-                void rpc("mail/setThreadState", { mailboxId, threadId: unread.id, archived: true })
-                  .then(() => mail.refetch())
-                  .catch(() => Alert.alert(t`Could not archive message`, t`Try again.`));
-              }}
-            />
-          </>
-        ) : hermesText ? (
-          <>
-            <Text numberOfLines={4} style={styles.body}>
-              {hermesText}
-            </Text>
-            <Action
-              label={t`Open Hermes`}
-              onPress={() =>
-                hermes && router.push({ pathname: "/thread", params: { botId: hermes.id } })
-              }
-            />
-          </>
+      <Card title={t`Briefing`}>
+        <Action label={saved ? t`Today` : t`Favorites`} onPress={() => setSaved(!saved)} />
+        {feed.isError ? (
+          <Action label={t`Retry`} onPress={() => feed.refetch()} />
+        ) : feed.data?.length ? (
+          feed.data.map((item) => <BriefingCard key={item.id} item={item} />)
         ) : (
-          <Text style={styles.muted}>{t`No pending messages`}</Text>
-        )}
-      </Card>
-      <Card title={t`Atlas`}>
-        {atlasCard ? (
-          <>
-            <AtlasOpportunityCard data={atlasCard} />
-            <Action
-              label={atlasSaved ? t`Saved` : t`Save to favorites`}
-              onPress={() => {
-                void SecureStore.setItemAsync(`parallax.favorite.${atlasCard.title}`, "1")
-                  .then(() => setAtlasSaved(true))
-                  .catch(() => Alert.alert(t`Could not save favorite`, t`Try again.`));
-              }}
-            />
-            <Action
-              label={t`Add calendar reminder`}
-              onPress={() => {
-                const candidate = atlasCard.deadline ? new Date(atlasCard.deadline) : null;
-                const due =
-                  candidate && Number.isFinite(candidate.getTime()) ? candidate : new Date();
-                if (!candidate || !Number.isFinite(candidate.getTime()))
-                  due.setDate(due.getDate() + 1);
-                void rpc("calendar/createEntry", {
-                  title: atlasCard.title,
-                  startsAt: due.toISOString(),
-                  allDay: true,
-                  notes: `${atlasCard.organization} · ${atlasCard.track}`,
-                })
-                  .then(() => Alert.alert(t`Reminder added to calendar`))
-                  .catch(() => Alert.alert(t`Could not add reminder`, t`Try again.`));
-              }}
-            />
-          </>
-        ) : atlasText ? (
-          <>
-            <Text numberOfLines={4} style={styles.body}>
-              {atlasText}
-            </Text>
-            <Action
-              label={t`Open Atlas`}
-              onPress={() =>
-                atlas && router.push({ pathname: "/thread", params: { botId: atlas.id } })
-              }
-            />
-          </>
-        ) : (
-          <Text style={styles.muted}>{t`No new opportunities`}</Text>
+          <Text style={styles.muted}>{feed.isPending ? t`Loading…` : t`No updates`}</Text>
         )}
       </Card>
       <Card title={t`Agent usage today`}>

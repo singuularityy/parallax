@@ -20124,3 +20124,43 @@ msgstr "عدم الاحتفاظ بالبيانات"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "الرمز البريدي"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "Briefing"
+msgstr "النشرة"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "No updates"
+msgstr "لا توجد تحديثات"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "Upcoming"
+msgstr "المواعيد القادمة"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "No upcoming events"
+msgstr "لا توجد مواعيد قادمة"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "Agent usage today"
+msgstr "استهلاك الوكلاء اليوم"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "tokens"
+msgstr "توكن"
+
+#: apps/mobile/app/today.tsx
+#: apps/web/src/pages/Today.tsx
+msgid "agents active"
+msgstr "وكلاء نشطون"

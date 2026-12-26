@@ -74,6 +74,12 @@ interface ModelSpec {
 }
 
 export const ENCRYPTED_MODELS: Record<string, ModelSpec> = {
+  AgentBriefingItem: {
+    table: "agent_briefing_items",
+    fields: { payload: { plainKeys: NO_PLAINTEXT_KEYS } },
+    space: { column: "spaceId" },
+    ownerRelation: "member",
+  },
   Message: {
     table: "messages",
     fields: {

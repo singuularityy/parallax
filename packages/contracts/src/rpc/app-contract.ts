@@ -4,6 +4,7 @@ import type {
   InferContractRouterOutputs,
 } from "@orpc/contract";
 import { accountRpc } from "../account/account-rpc.js";
+import { briefingRpc } from "../agent-actions.js";
 import { artifactsRpc } from "../artifacts/artifacts-rpc.js";
 import { billingRpc } from "../billing/billing-rpc.js";
 import { botsRpc } from "../bots/bots-rpc.js";
@@ -23,6 +24,7 @@ import { spacesRpc } from "../spaces/spaces-rpc.js";
 import { threadsRpc } from "../threads/threads-rpc.js";
 
 export const appContract = {
+  ...briefingRpc,
   ...accountRpc,
   ...billingRpc,
   ...spacesRpc,

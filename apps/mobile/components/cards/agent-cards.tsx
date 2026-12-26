@@ -1,84 +1,66 @@
-import type { AtlasCardData, HermesCardData } from "@rakazo/chat-ui/agent-card";
-import { darkTokens, mobileRadius } from "@rakazo/ui-tokens";
-import { StyleSheet, Text, View } from "react-native";
+import type { ActionCardProps } from "@rakazo/chat-ui/agent-card";
+import { useActionCard } from "@rakazo/chat-ui/agent-card";
+import type { AgentCardData } from "@rakazo/contracts";
+import { darkTokens as colors, mobileRadius } from "@rakazo/ui-tokens";
+import { lazy, Suspense } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-export function HermesMessageCard({ data }: { data: HermesCardData }) {
+const ConnectedCard = lazy(() => import("./briefing-card"));
+export function MessageActionCard(props: { messageId: string; data: AgentCardData }) {
   return (
-    <View style={styles.card}>
-      <View style={styles.row}>
-        <Text style={styles.title}>{data.title}</Text>
-        <Text style={styles.badge}>{importanceLabel(data.importance)}</Text>
-      </View>
-      <Text style={styles.caption}>{data.source}</Text>
-      <Text style={styles.body}>{data.summary}</Text>
-      {data.reply ? <Text style={styles.reply}>{data.reply}</Text> : null}
-      {data.deliveryRule ? <Text style={styles.caption}>{data.deliveryRule}</Text> : null}
-    </View>
+    <Suspense fallback={<ActionCard data={props.data} />}>
+      <ConnectedCard {...props} />
+    </Suspense>
   );
 }
-
-export function AtlasOpportunityCard({ data }: { data: AtlasCardData }) {
+export function ActionCard(props: ActionCardProps) {
+  const { data, item } = props;
+  const { buttons, busy, notes, error } = useActionCard(props);
   return (
     <View style={styles.card}>
+      <Text style={styles.muted}>{[item?.agent, data.detail].filter(Boolean).join(" · ")}</Text>
       <Text style={styles.title}>{data.title}</Text>
-      <Text style={styles.caption}>{data.organization}</Text>
-      <View style={styles.facts}>
-        <Fact label="الموعد النهائي" value={data.deadline ?? "غير محدد"} />
-        <Fact label="التخصص / المسار" value={data.track} />
-        <Fact label="نسبة الملاءمة" value={`${data.fit}٪`} />
-      </View>
-      {data.summary ? <Text style={styles.body}>{data.summary}</Text> : null}
+      <Text style={styles.body}>{data.summary}</Text>
+      {notes.map((note, i) => (
+        <Text key={i} style={styles.muted}>
+          {note}
+        </Text>
+      ))}
+      {buttons.map((b) => (
+        <Pressable
+          accessibilityRole="button"
+          key={b.label}
+          disabled={busy}
+          onPress={b.run}
+          style={styles.button}
+        >
+          <Text style={styles.title}>{b.label}</Text>
+        </Pressable>
+      ))}
+      {error && (
+        <Text accessibilityRole="alert" style={styles.body}>
+          تعذّر تأكيد الإجراء
+        </Text>
+      )}
     </View>
   );
 }
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.fact}>
-      <Text style={styles.caption}>{label}</Text>
-      <Text style={styles.body}>{value}</Text>
-    </View>
-  );
-}
-
-function importanceLabel(value: HermesCardData["importance"]) {
-  return value === "urgent"
-    ? "عاجل"
-    : value === "high"
-      ? "مرتفع"
-      : value === "normal"
-        ? "عادي"
-        : "منخفض";
-}
-
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: darkTokens.surfaceAmoled,
-    borderRadius: mobileRadius.card,
+    backgroundColor: colors.surfaceAmoled,
+    borderRadius: mobileRadius.group,
     padding: 14,
-    gap: 8,
-    marginVertical: 6,
+    gap: 9,
+    direction: "rtl",
   },
-  row: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
-  title: { color: darkTokens.foreground, fontSize: 15, fontWeight: "600", flexShrink: 1 },
-  badge: {
-    color: darkTokens.foreground,
-    backgroundColor: darkTokens.surfaceElevated,
-    overflow: "hidden",
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    fontSize: 11,
+  title: { color: colors.foreground, fontSize: 16, fontWeight: "600", textAlign: "right" },
+  body: { color: colors.foreground, fontSize: 15, textAlign: "right" },
+  muted: { color: colors.mutedForeground, fontSize: 13, textAlign: "right" },
+  button: {
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.surfaceElevated,
   },
-  caption: { color: darkTokens.mutedForeground, fontSize: 12 },
-  body: { color: darkTokens.foreground, fontSize: 14 },
-  reply: {
-    color: darkTokens.foreground,
-    fontSize: 13,
-    padding: 10,
-    borderRadius: mobileRadius.input,
-    backgroundColor: darkTokens.surfaceElevated,
-  },
-  facts: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  fact: { flexGrow: 1, flexBasis: "40%", gap: 2 },
 });

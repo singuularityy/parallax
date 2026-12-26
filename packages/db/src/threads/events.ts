@@ -57,6 +57,7 @@ import {
 } from "../spaces/organization-changes.js";
 import { followSpaceChanges, publishSpaceChange } from "../spaces/space-changes.js";
 import { SpaceDeletionInProgressError, spaceTakesWork } from "../spaces/spaces.js";
+import { publishReplyCards } from "./briefing.js";
 import type { ChatAlerts } from "./chat-alerts.js";
 import { createChatAlerts } from "./chat-alerts.js";
 import { completedRunBlocks, pinRoutineReply } from "./completed-reply.js";
@@ -945,6 +946,18 @@ async function finalizeRunOnce(
           : { clientNonce: partialReplyClientNonce(input.runId) }),
       });
       messageId = message.id;
+      if (input.outcome === "completed" && writableRun)
+        await publishReplyCards(
+          tx,
+          {
+            threadId: input.threadId,
+            botId: input.botId,
+            spaceId: input.spaceId,
+            userId: writableRun.userId,
+            messageId,
+          },
+          replyBlocks,
+        );
       if (
         input.outcome === "completed" &&
         writableRun?.trigger === "routine" &&

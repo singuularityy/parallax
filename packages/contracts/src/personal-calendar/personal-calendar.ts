@@ -24,6 +24,7 @@ export const CalendarRef = z.strictObject({
   calendarId: key,
 });
 export const CalendarInfo = CalendarRef.extend({
+  primary: z.boolean().optional(),
   name: label,
   accountName: label,
   writable: z.boolean(),

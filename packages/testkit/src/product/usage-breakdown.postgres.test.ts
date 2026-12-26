@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type {
   AgentActivity,
+  BriefingItem,
   UsageBreakdown,
   UsageBreakdownInput,
   UsageSummary,
@@ -57,6 +58,119 @@ describeBreakdown("usage.breakdown", () => {
   });
   afterEach(() => vi.useRealTimers());
 
+  it("projects completed cards into the private digest and creates one calendar event", async () => {
+    const cookie = await signup(app, `digest-${stamp}@rakazo.test`, "Digest");
+    const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
+      name: "Producer",
+      title: "",
+      description: "",
+      instructions: "",
+      notifyOnFinish: false,
+    });
+    const {
+      spaceId,
+      userId,
+      id: threadId,
+    } = await prisma.thread.findFirstOrThrow({ where: { botId: bot.id } });
+    await prisma.user.update({ where: { id: userId }, data: { labs: ["calendar"] } });
+    const text = [
+      "```hermes",
+      JSON.stringify({
+        title: "Delivery",
+        source: "Chat",
+        importance: "high",
+        summary: "Courier",
+        courier: true,
+        reply: "ignored",
+      }),
+      "```",
+      "```atlas",
+      JSON.stringify({
+        title: "Program",
+        organization: "School",
+        track: "Design",
+        fit: 86,
+        deadline: "2030-03-02",
+      }),
+      "```",
+    ].join("\n");
+    const blocks = [{ kind: "text" as const, text }];
+    const message = await prisma.message.create({
+      data: { threadId, role: "bot", seq: 300, blocks, botId: bot.id },
+    });
+    const { publishReplyCards, morningItems } = await import("@rakazo/db");
+    await prisma.$transaction((tx) =>
+      publishReplyCards(
+        tx,
+        { threadId, spaceId, userId, botId: bot.id, messageId: message.id },
+        blocks,
+      ),
+    );
+    const items = await rpc<BriefingItem[]>(app, cookie, "briefing/list", {
+      messageId: message.id,
+    });
+    expect(items).toHaveLength(2);
+    expect(items.find((i) => i.approval)?.payload.actions[0]).toMatchObject({
+      draft: "الدور الأرضي شقة يمين",
+    });
+    const digest = await morningItems(prisma, { spaceId, userId }, "reader");
+    expect(digest).toHaveLength(2);
+    expect(JSON.stringify(digest)).not.toContain("draft");
+    expect(await morningItems(prisma, { spaceId, userId }, bot.id)).toEqual([]);
+    const event = items.find((i) => i.payload.title === "Program")!;
+    const add = () =>
+      rpc<BriefingItem>(app, cookie, "briefing/act", {
+        id: event.id,
+        actionType: "calendar_event",
+      });
+    expect((await add()).calendarAdded).toBe(true);
+    expect((await add()).calendarAdded).toBe(true);
+    expect(
+      await prisma.collectionRecord.count({ where: { spaceId, startsAt: new Date("2030-03-02") } }),
+    ).toBe(1);
+  });
+  it("isolates briefing actions, deduplicates posts and settles a decision only once", async () => {
+    const cookie = await signup(app, `bus-${stamp}@rakazo.test`, "Reader");
+    const other = await signup(app, `other-bus-${stamp}@rakazo.test`, "Other");
+    const bot = await rpc<{ id: string }>(app, cookie, "bots/create", {
+      name: "Future",
+      title: "",
+      description: "",
+      instructions: "",
+      notifyOnFinish: false,
+    });
+    const payload = {
+      title: "Review",
+      summary: "Report",
+      actions: [
+        { actionType: "approval", draft: "OK" },
+        { actionType: "archive" },
+        { actionType: "bookmark" },
+      ],
+    };
+    const publish = () =>
+      rpc<BriefingItem>(app, cookie, "briefing/publish", { botId: bot.id, key: "report", payload });
+    const { id, approval } = await publish();
+    expect(approval).toBe("pending");
+    expect((await publish()).id).toBe(id);
+    expect(await rpc(app, other, "briefing/list")).toEqual([]);
+    await expect(rpc(app, other, "briefing/act", { id, actionType: "bookmark" })).rejects.toThrow(
+      "404",
+    );
+    const act = (actionType: string, decision?: string) =>
+      rpc<BriefingItem>(app, cookie, "briefing/act", { id, actionType, decision });
+    await expect(act("calendar_event")).rejects.toThrow("400");
+    await expect(act("approval")).rejects.toThrow("400");
+    const settled = await Promise.all([act("approval", "approve"), act("approval", "reject")]);
+    expect(settled[0]?.approval).toBe(settled[1]?.approval);
+    expect(["approved", "rejected"]).toContain(settled[0]?.approval);
+    await act("bookmark");
+    await act("archive");
+    expect(await rpc(app, cookie, "briefing/list")).toEqual([]);
+    expect(await rpc(app, cookie, "briefing/list", { saved: true })).toMatchObject([
+      { id, bookmarked: true, archived: true },
+    ]);
+  });
   it("attributes usage to bots, counts a run once across its subagents and honours every filter", async () => {
     const cookie = await signup(app, `usage-breakdown-${stamp}@rakazo.test`, "Breakdown");
     const create = (name: string) =>

@@ -36,8 +36,8 @@ import {
   CopyTextFallback,
   useCopyText,
 } from "@rakazo/ui-web";
-import { parseAtlasCard, parseHermesCard } from "./agent-card";
-import { AtlasCard, HermesCard } from "./agent-cards.web";
+import { parseAgentCard } from "./agent-card";
+import { ActionCard, ActionRenderer } from "./agent-cards.web";
 import { CalendarCard } from "./calendar-card";
 import { isClosedStreamingFence, parseCalendarFence } from "./calendar-event";
 import { CheckIcon, CopyIcon, GlobeIcon, ImageIcon } from "./icons";
@@ -232,6 +232,7 @@ function MarkdownPre({
   node,
   ...props
 }: React.ComponentPropsWithoutRef<"pre"> & { node?: MarkdownHast }) {
+  const renderAction = useContext(ActionRenderer);
   const streamingSource = useContext(StreamingSourceContext);
   const language = fenceLanguage(node);
   const diagram = mermaidFenceSource(node);
@@ -246,10 +247,8 @@ function MarkdownPre({
   const calendarEvent = diagram === undefined && closed ? parseCalendarFence(language, code) : null;
   if (calendarEvent) return <CalendarCard event={calendarEvent} />;
   if (diagram === undefined && closed) {
-    const hermesCard = parseHermesCard(language, code);
-    if (hermesCard) return <HermesCard data={hermesCard} />;
-    const atlasCard = parseAtlasCard(language, code);
-    if (atlasCard) return <AtlasCard data={atlasCard} />;
+    const data = parseAgentCard(language, code);
+    if (data) return renderAction?.(data) ?? <ActionCard data={data} />;
   }
   if (diagram === undefined || !closed) return codeBlock;
   return <MermaidDiagram source={diagram} fallback={codeBlock} />;

@@ -1,4 +1,4 @@
-import { parseAtlasCard, parseHermesCard } from "@rakazo/chat-ui/agent-card";
+import { parseAgentCard } from "@rakazo/chat-ui/agent-card";
 import { ChatMarkdown, LinkifiedText } from "@rakazo/chat-ui/native";
 import { UserMarkdownContext } from "@rakazo/chat-ui/user-markdown";
 import { splitMentionText } from "@rakazo/core";
@@ -10,10 +10,11 @@ import {
   OpenPageContext,
   UserMentionsContext,
 } from "../../lib/messages/message-mentions";
-import { AtlasOpportunityCard, HermesMessageCard } from "../cards/agent-cards";
+import { ActionCard, MessageActionCard } from "../cards/agent-cards";
 import { UserMention } from "./user-mention";
 
 export function MessageCaption({
+  messageId,
   role,
   received,
   text,
@@ -21,6 +22,7 @@ export function MessageCaption({
   colorScheme,
   streaming,
 }: {
+  messageId?: string;
   role: MobileMessage["role"];
   /** Another person's message sits on the received surface. */
   received?: boolean;
@@ -72,10 +74,14 @@ export function MessageCaption({
       mentionLink={mentionLink}
       onOpenPage={openPage}
       renderAgentCard={(language, source) => {
-        const hermesCard = parseHermesCard(language, source);
-        if (hermesCard) return <HermesMessageCard data={hermesCard} />;
-        const atlasCard = parseAtlasCard(language, source);
-        return atlasCard ? <AtlasOpportunityCard data={atlasCard} /> : undefined;
+        const data = parseAgentCard(language, source);
+        return data ? (
+          messageId ? (
+            <MessageActionCard messageId={messageId} data={data} />
+          ) : (
+            <ActionCard data={data} />
+          )
+        ) : undefined;
       }}
     >
       {text}

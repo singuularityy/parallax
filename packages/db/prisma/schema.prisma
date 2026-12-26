@@ -1153,6 +1153,7 @@ model SpaceKey {
 }
 
 model SpaceMember {
+  briefingItems AgentBriefingItem[]
   id               String                 @id
   spaceId          String
   organizationId   String
@@ -1407,6 +1408,7 @@ model SpaceVoicePreference {
 }
 
 model Bot {
+  briefingItems AgentBriefingItem[]
   organizationLoginGrants OrganizationLoginGrant[]
   meetingSessions MeetingSession[]
   screenGeneration Int @default(0)
@@ -1664,6 +1666,7 @@ model ThreadRead {
 }
 
 model Message {
+  briefingItems AgentBriefingItem[]
   sideChats        Thread[]  @relation("SideChats")
   id               String    @id @default(cuid())
   threadId         String
@@ -4362,4 +4365,26 @@ model BrowserSyncSite {
   @@unique([connectionId, siteKey])
   @@index([spaceId, connectionId])
   @@map("browser_sync_sites")
+}
+
+model AgentBriefingItem {
+  id String @id @default(cuid())
+  spaceId String
+  userId String
+  member SpaceMember @relation(fields: [spaceId,userId],references:[spaceId,userId],onDelete:Cascade)
+  botId String
+  bot Bot @relation(fields:[botId],references:[id],onDelete:Cascade)
+  messageId String?
+  message Message? @relation(fields:[messageId],references:[id],onDelete:Cascade)
+  sourceKey String
+  payload Json
+  approval String?
+  bookmarked Boolean @default(false)
+  archived Boolean @default(false)
+  calendarAdded Boolean @default(false)
+  createdAt DateTime @default(now())
+  @@unique([spaceId,userId,botId,sourceKey])
+  @@index([spaceId,userId,createdAt])
+  @@index([messageId])
+  @@map("agent_briefing_items")
 }

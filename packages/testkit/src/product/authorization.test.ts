@@ -910,6 +910,16 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["pages/writeCollection"],
       ["pages/followCollections"],
       ["usage/agents"],
+      ["briefing/list", {}],
+      [
+        "briefing/publish",
+        {
+          botId: "missing-bot",
+          key: "test",
+          payload: { title: "Test", summary: "Test", actions: [{ actionType: "bookmark" }] },
+        },
+      ],
+      ["briefing/act", { id: "missing", actionType: "archive" }],
       ["usage/list"],
       ["usage/summary"],
       ["usage/limits"],

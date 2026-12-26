@@ -74,6 +74,7 @@ export function MessageTextCard({
   };
   const caption = contentText ? (
     <MessageCaption
+      messageId={message.id}
       role={message.role}
       received={!outgoing}
       text={contentText}

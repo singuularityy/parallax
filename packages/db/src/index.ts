@@ -106,6 +106,7 @@ export * from "./spaces/space-settings.js";
 export * from "./spaces/spaces.js";
 export * from "./speech/costs.js";
 export * from "./threads/approval-locks.js";
+export * from "./threads/briefing.js";
 export * from "./threads/chat-alerts.js";
 export * from "./threads/code-mode.js";
 export {

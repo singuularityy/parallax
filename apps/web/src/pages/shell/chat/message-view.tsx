@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { ActionCard, ActionRenderer } from "@rakazo/chat-ui/agent-cards.web";
 import { useUserMarkdown } from "@rakazo/chat-ui/user-markdown";
 import { ChatMarkdown, LinkifiedText, withBlockMentions } from "@rakazo/chat-ui/web";
 import type {
@@ -32,6 +33,7 @@ import { ComputerCard } from "../../../components/computers/ComputerCard";
 import { ErrorBoundary, SectionLoadFailed } from "../../../components/ErrorBoundary";
 import { ArtifactFileCard } from "../../../components/messages/ArtifactFileCard";
 import { AskCard } from "../../../components/messages/AskCard";
+import { MessageActionCard } from "../../../components/messages/BriefingCard";
 import { parseCalendarEvent } from "../../../components/messages/CalendarCard";
 import { ChatBubble } from "../../../components/messages/ChatBubble";
 import { CloudAgentCard } from "../../../components/messages/CloudAgentCard";
@@ -724,9 +726,19 @@ export const MessageView = memo(function MessageView({
               >
                 <ChatBubble speaker="bot">
                   <div data-quote-message-id={quoteMessageId}>
-                    <ChatMarkdown renderMention={renderMention} onOpenPage={openPage}>
-                      {block.text}
-                    </ChatMarkdown>
+                    <ActionRenderer.Provider
+                      value={(data) =>
+                        quoteMessageId ? (
+                          <MessageActionCard messageId={quoteMessageId} data={data} />
+                        ) : (
+                          <ActionCard data={data} />
+                        )
+                      }
+                    >
+                      <ChatMarkdown renderMention={renderMention} onOpenPage={openPage}>
+                        {block.text}
+                      </ChatMarkdown>
+                    </ActionRenderer.Provider>
                   </div>
                 </ChatBubble>
                 {i === hoverAnchorIndex ? hoverActions : null}

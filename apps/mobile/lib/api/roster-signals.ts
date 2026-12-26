@@ -108,6 +108,7 @@ async function follow(signal: AbortSignal) {
             void refreshRpcQueries("pins/list");
             void refreshRpcQueries("pages/chatPins");
           }
+          if (kind === "briefing" || kind === "runs") void refreshRpcQueries("briefing/list");
           if (kind === "collections") {
             void refreshRpcQueries("collections/list");
             void refreshRpcQueries("collections/get");

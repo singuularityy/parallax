@@ -806,6 +806,7 @@ export function createRouterContext(deps: RouterDeps) {
     callsEnabled,
     boardEnabled,
     calendarEnabled,
+    readUserLabs,
     collectionsEnabled,
     mailEnabled,
     ticketDeps,

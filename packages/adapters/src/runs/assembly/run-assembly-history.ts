@@ -6,11 +6,14 @@ import {
   isApprovalAskBlock,
   sliceWellFormed,
   userTurnMessageForRun,
+  wallClock,
 } from "@rakazo/core";
 import {
   isPartialReplyClientNonce,
+  isPrivateBot,
   loadCurrentRunImageMessages,
   loadRunHistoryMessages,
+  morningItems,
   readMessageBlocks,
   storedMessageBlocks,
 } from "@rakazo/db";
@@ -19,6 +22,7 @@ import { latestEndedDate } from "../../memory/memory-expiry.js";
 import { reportRecallFailure } from "../../memory/memory-failures.js";
 import { runRecallQuery } from "../../memory/recall-query.js";
 import { PARTIAL_REPLY_NOTE } from "../../messaging/automated-messages.prompt.js";
+import { routineTimerScheduledFor } from "../../routines/routine-coalescing.js";
 import {
   historyWindowSize,
   selectCompactedHistory,
@@ -37,6 +41,7 @@ import type { RunHold } from "../lifecycle/run-attempt.js";
 import { isUserProgressClientNonce } from "../lifecycle/user-progress.js";
 import { loadCurrentTurnImages } from "../turn/run-turn-images.js";
 import type { AssemblyTiming } from "./assembly-timing.js";
+import { morningBriefingPrompt } from "./briefing.prompt.js";
 import { messageReplay, messageToAgentHistoryText } from "./reply-context.js";
 import type { ConnectedRun, RunRecords } from "./run-assembly-records.js";
 import { threadContextForRun } from "./run-instructions.prompt.js";
@@ -329,12 +334,31 @@ export async function loadTurnContext(
   // with its owner's computer never reads.
   const savedContextHidden = nonOwnerChatRun || ownerComputerRoutine;
   // Expand only the saved instructions. A watch's event data cannot select skills.
-  const routinePrompt = task.routinePromptSnapshot
+  let routinePrompt = task.routinePromptSnapshot
     ? task.prompt
     : routineInstructions !== undefined && !savedContextHidden
       ? expandSkillReferencesInPrompt(routineInstructions, parts.records.agentSkills) +
         task.prompt.slice(routineInstructions.length)
       : undefined;
+  if (
+    routinePrompt &&
+    !savedContextHidden &&
+    run.trigger === "routine" &&
+    run.routineId &&
+    thread.botId === bot.id &&
+    isPrivateBot(bot) &&
+    bot.userId === run.userId &&
+    bot.name.trim().toLowerCase() === "nexus"
+  ) {
+    const scheduled = routineTimerScheduledFor(run.routineId, run.clientNonce);
+    if (scheduled) {
+      const hour = Number(wallClock(scheduled, parts.records.ownerTimeZone ?? "UTC").slice(11, 13));
+      if (hour >= 5 && hour < 12) {
+        const items = await morningItems(deps.prisma, run, bot.id);
+        if (items.length) routinePrompt += morningBriefingPrompt(items);
+      }
+    }
+  }
   const { context, discoveredPromise, memoryScope, semanticMemory } = parts.connected;
   const { compactedHistory, threadContext } = parts.thread;
   let history = compactedHistory.history.map(
