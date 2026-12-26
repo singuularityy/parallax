@@ -1,6 +1,7 @@
 import type { AgentCardData, MessageBlock } from "@rakazo/contracts";
 import { AgentCardSchema, parseAgentCard } from "@rakazo/contracts";
 import type { Prisma } from "../database/client.js";
+import { atlasClusterMemberIds } from "../spaces/atlas-cluster-policy.js";
 
 export function briefingData(payload: AgentCardData) {
   return {
@@ -54,11 +55,12 @@ export async function morningItems(
   owner: { spaceId: string; userId: string },
   reader: string,
 ) {
+  const clusterBotIds = await atlasClusterMemberIds(db, owner.spaceId);
   const rows = await db.agentBriefingItem.findMany({
     where: {
       spaceId: owner.spaceId,
       userId: owner.userId,
-      botId: { not: reader },
+      botId: { notIn: [reader, ...clusterBotIds] },
       archived: false,
       OR: [{ approval: "pending" }, { createdAt: { gte: new Date(Date.now() - 86400000) } }],
     },

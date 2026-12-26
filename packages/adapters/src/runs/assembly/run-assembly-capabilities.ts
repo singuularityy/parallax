@@ -1,6 +1,6 @@
 import type { AgentRunRequest } from "@rakazo/adapter-kit";
 import type { MessageBlock } from "@rakazo/contracts";
-import { disabledBuiltinToolSet } from "@rakazo/contracts";
+import { ATLAS_LEAD_NAME, disabledBuiltinToolSet, normalizeAgentName } from "@rakazo/contracts";
 import {
   BACKGROUND_HELPER_TRIGGER,
   chatAppConnectNote,
@@ -15,6 +15,7 @@ import {
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import {
+  loadActiveAtlasCluster,
   mayBeChannelMessage,
   mayCreateBots,
   PrivateChatComputerOffError,
@@ -699,7 +700,8 @@ export async function selectRunTools(
       ),
   );
   const [
-    teammates,
+    rawTeammates,
+    atlasCluster,
     otherGroups,
     sandbox,
     macApps,
@@ -721,6 +723,9 @@ export async function selectRunTools(
           orderBy: { createdAt: "asc" },
           take: BOT_DIRECTORY_LIMIT,
         }),
+    conversationThread.groupId || ownerComputerRoutine
+      ? null
+      : loadActiveAtlasCluster(deps.prisma, run.spaceId),
     // Another group the bot belongs to, which post_to_group can post into.
     deps.prisma.chatGroup.findMany({
       where: {
@@ -741,6 +746,9 @@ export async function selectRunTools(
     teamChatRunCapabilities(deps, run, conversationThread),
     mayCreateBots(deps.prisma, run, parts.records.policy),
   ]);
+  const teammates = atlasCluster?.members.some((member) => member.botId === bot.id)
+    ? rawTeammates.filter((teammate) => normalizeAgentName(teammate.name) === ATLAS_LEAD_NAME)
+    : rawTeammates;
   const builtins = [
     ...selectBuiltinToolsForRun({
       ticketBoardEnabled,

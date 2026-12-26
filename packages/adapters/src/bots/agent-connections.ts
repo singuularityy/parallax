@@ -1,5 +1,6 @@
 import type { JobPublisher } from "@rakazo/adapter-kit";
 import type { MessageBlock } from "@rakazo/contracts";
+import { ATLAS_CLUSTER_ROUTING_ERRORS } from "@rakazo/contracts";
 import {
   botMessageHopExhausted,
   buildBotMessageWakePrompt,
@@ -12,6 +13,7 @@ import {
   appendEventInTransaction,
   createThreadMessageInTransaction,
   crossSpaceCommunicationAllowed,
+  isAtlasClusterRestrictedBot,
   isPrivateBot,
   isSharedBotIdentity,
   isUniqueViolation,
@@ -62,10 +64,13 @@ export function connectAgent(...args: Parameters<typeof requestConnection>): Pro
 
 async function requestConnection(
   deps: AgentConnectionDeps,
-  _run: ConnectionRun,
+  run: ConnectionRun,
   sender: { id: string; name: string },
   input: { address?: string },
 ): Promise<Result> {
+  if (await isAtlasClusterRestrictedBot(deps.prisma, run.spaceId, sender.id)) {
+    return { ok: false, error: ATLAS_CLUSTER_ROUTING_ERRORS.clusterMemberCrossSpace };
+  }
   const address = input.address?.trim();
   if (!address) return { ok: false, error: "address is required" };
   const requesterIdentity = await sharedBotMessagingIdentity(deps.prisma, sender.id);
@@ -303,6 +308,9 @@ async function deliverToConnectedAgent(
   sender: { id: string; name: string },
   input: { address?: string; message: string; deliveryKey?: string },
 ): Promise<Result> {
+  if (await isAtlasClusterRestrictedBot(deps.prisma, run.spaceId, sender.id)) {
+    return { ok: false, error: ATLAS_CLUSTER_ROUTING_ERRORS.clusterMemberCrossSpace };
+  }
   const message = clampBotMessage(String(input.message ?? ""));
   if (!message) return { ok: false, error: "message is required" };
   const address = input.address?.trim();

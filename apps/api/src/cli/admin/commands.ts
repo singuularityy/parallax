@@ -4,6 +4,7 @@ import { messagingAccessCommand, serverAdminCommand } from "./account-access.js"
 import { accountDeleteCommand } from "./account-delete.js";
 import { accountPasswordResetCommand } from "./account-password-reset.js";
 import type { AdminCommand, AdminContext, AdminResult } from "./admin-command.js";
+import { atlasClusterWireCommand } from "./atlas-cluster.js";
 import { billingAnalyticsBackfillCommand } from "./billing-analytics-backfill.js";
 import { billingCancelCommand, billingRefundCommand } from "./billing-commands.js";
 import { botWebhookKeyCommand } from "./bot-webhook-key.js";
@@ -27,6 +28,7 @@ import { webhooksCheckCommand, webhooksUnpublishCommand } from "./webhooks-comma
 
 export const ADMIN_COMMANDS: readonly AdminCommand[] = [
   accessGrantCommand,
+  atlasClusterWireCommand,
   accountDeleteCommand,
   accountPasswordResetCommand,
   billingAnalyticsBackfillCommand,

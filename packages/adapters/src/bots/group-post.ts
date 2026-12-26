@@ -4,6 +4,7 @@ import type { PrismaClient } from "@rakazo/db";
 import {
   appendEventInTransaction,
   assertRunCanWriteHistory,
+  checkAtlasClusterGroupPolicy,
   createThreadMessageInTransaction,
   IsolationError,
   isUniqueViolation,
@@ -95,11 +96,24 @@ export async function postToGroup(
         where: { id: group.id, spaceId: run.spaceId, archivedAt: null },
         select: {
           thread: { select: { id: true } },
-          members: { where: { botId: run.botId, bot: { archivedAt: null } }, select: { id: true } },
+          members: {
+            where: { bot: { archivedAt: null } },
+            select: { botId: true, bot: { select: { name: true } } },
+          },
         },
       });
       if (!current?.thread) return { error: "that group is no longer available" };
-      if (!current.members.length) return { error: "you are not a member of that group" };
+      const self = current.members.find((member) => member.botId === run.botId);
+      if (!self) return { error: "you are not a member of that group" };
+      const routing = await checkAtlasClusterGroupPolicy(
+        tx,
+        run.spaceId,
+        { id: run.botId, name: self.bot.name },
+        group.id,
+        current.members.map((member) => member.bot.name),
+        text,
+      );
+      if (!routing.ok) return { error: routing.error };
       const threadId = current.thread.id;
       await tx.$queryRaw`SELECT id FROM threads WHERE id = ${threadId} FOR UPDATE`;
       if (clientNonce) {

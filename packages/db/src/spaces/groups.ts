@@ -21,6 +21,7 @@ import {
 } from "../threads/thread-listing.js";
 import type { ThreadReadState } from "../threads/thread-reads.js";
 import { mutedFor, readStateFor, snoozedUntilFor, unreadFor } from "../threads/thread-reads.js";
+import { assertAtlasClusterGroupRules } from "./atlas-cluster-policy.js";
 import { lockSpaceForContentCreation } from "./spaces.js";
 
 type GroupRecord = {
@@ -463,6 +464,10 @@ export function createGroupRepos(prisma: PrismaClient) {
 
     async createGroup(actor: Actor, input: { name: string; botIds: string[] }): Promise<Group> {
       const members = await assertSpaceBots(prisma, actor, input.botIds);
+      assertAtlasClusterGroupRules(
+        input.name,
+        members.map((member) => member.name),
+      );
       const created = await prisma.$transaction(async (tx) => {
         await lockSpaceForContentCreation(tx, {
           spaceId: actor.spaceId,
@@ -523,7 +528,7 @@ export function createGroupRepos(prisma: PrismaClient) {
             archivedAt: null,
           },
           include: {
-            members: { select: { botId: true, bot: { select: { archivedAt: true } } } },
+            members: { select: { botId: true, bot: { select: { name: true, archivedAt: true } } } },
             thread: { select: { id: true } },
           },
         });
@@ -536,6 +541,14 @@ export function createGroupRepos(prisma: PrismaClient) {
             members.map((member) => member.botId),
           );
         }
+        assertAtlasClusterGroupRules(
+          input.name ?? current.name,
+          members
+            ? members.map((member) => member.name)
+            : current.members
+                .filter((member) => member.bot.archivedAt === null)
+                .map((member) => member.bot.name),
+        );
         if (input.expectedBotIds) {
           const expected = new Set(input.expectedBotIds);
           const active = current.members.filter((member) => member.bot.archivedAt === null);

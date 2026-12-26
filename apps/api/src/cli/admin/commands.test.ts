@@ -25,6 +25,15 @@ describe("parseAdminArgs", () => {
     });
   });
 
+  it("reads atlas-cluster wire with optional --dry-run and --json", () => {
+    expect(parseAdminArgs(["atlas-cluster", "wire", "space_1"])).toMatchObject({ json: false });
+    expect(
+      parseAdminArgs(["atlas-cluster", "wire", "space_1", "--dry-run", "--json"]),
+    ).toMatchObject({ json: true });
+    expect(parseAdminArgs(["atlas-cluster", "wire"])).toBeNull();
+    expect(parseAdminArgs(["atlas-cluster", "wire", "space_1", "extra"])).toBeNull();
+  });
+
   it("reads account password-reset with email or userId and optional mode flags", () => {
     expect(parseAdminArgs(["account", "password-reset", "person@example.test"])).toMatchObject({
       json: false,
@@ -77,6 +86,7 @@ describe("parseAdminArgs", () => {
 
   it("lists every command in the usage text", () => {
     expect(ADMIN_USAGE).toContain("bot webhook-key <bot-id> [--rotate]");
+    expect(ADMIN_USAGE).toContain("atlas-cluster wire <spaceId> [--dry-run]");
     expect(ADMIN_USAGE).toContain("account password-reset <email|userId> [--stdin | --generate]");
   });
 });

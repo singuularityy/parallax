@@ -1,0 +1,36 @@
+# Production GHCR override for infra/compose/docker-compose.prod.yml.
+# Pulls prebuilt api, worker, web (and migrate) images from GHCR instead of
+# building locally or transferring tarballs over SSH.
+#
+# Required in .env (or shell environment):
+#   GHCR_REPO=<lowercase-owner>/<repo>   # e.g. acme/parallax
+#
+# Optional:
+#   RAKAZO_IMAGE_TAG=latest              # pin to a full commit SHA for rollbacks
+#
+# Deploy:
+#   docker compose --env-file .env -f infra/compose/docker-compose.prod.yml -f docker-compose.prod.yml pull api worker web migrate && docker compose --env-file .env -f infra/compose/docker-compose.prod.yml -f docker-compose.prod.yml up -d api worker web migrate
+
+services:
+  migrate:
+    image: ghcr.io/${GHCR_REPO:?Set GHCR_REPO (lowercase owner/repo) in .env}-api:${RAKAZO_IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+
+  api:
+    image: ghcr.io/${GHCR_REPO:?Set GHCR_REPO (lowercase owner/repo) in .env}-api:${RAKAZO_IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+    restart: unless-stopped
+
+  worker:
+    image: ghcr.io/${GHCR_REPO:?Set GHCR_REPO (lowercase owner/repo) in .env}-worker:${RAKAZO_IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/${GHCR_REPO:?Set GHCR_REPO (lowercase owner/repo) in .env}-web:${RAKAZO_IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+    restart: unless-stopped

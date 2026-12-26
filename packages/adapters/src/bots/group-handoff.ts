@@ -14,8 +14,10 @@ import type { PrismaClient } from "@rakazo/db";
 import {
   appendEventInTransaction,
   assertRunCanWriteHistory,
+  checkAtlasClusterGroupPolicy,
   createThreadMessageInTransaction,
   IsolationError,
+  loadActiveAtlasCluster,
   lockSpaceGroup,
   THREAD_LOCK_TRANSACTION_OPTIONS,
   touchGroupUpdatedAt,
@@ -147,6 +149,16 @@ export async function handoffToGroupBot(
     if (!target) return { error: "handoff target is not a group member" } as const;
     const targetId = target.id;
     if (targetId === run.botId) return { error: "cannot hand off to yourself" } as const;
+    const senderName = group.members.find((member) => member.bot.id === run.botId)?.bot.name ?? "";
+    const routing = await checkAtlasClusterGroupPolicy(
+      tx,
+      run.spaceId,
+      { id: run.botId, name: senderName },
+      groupId,
+      [target.name],
+      text,
+    );
+    if (!routing.ok) return { error: routing.error } as const;
 
     let sourceBlocks: MessageBlock[] = [];
     if (activeSource.sourceMessage) {
@@ -280,27 +292,36 @@ export async function loadBotGroupDirectory(
   prisma: PrismaClient,
   actor: { botId: string; spaceId: string },
 ): Promise<string | undefined> {
-  const groups = await prisma.chatGroup.findMany({
-    where: {
-      spaceId: actor.spaceId,
-      archivedAt: null,
-      members: { some: { botId: actor.botId, bot: { archivedAt: null } } },
-      thread: { isNot: null },
-    },
-    select: {
-      id: true,
-      name: true,
-      members: {
-        where: { bot: { archivedAt: null } },
-        select: { bot: { select: { id: true, name: true } } },
-        orderBy: { createdAt: "asc" },
+  const [groups, cluster] = await Promise.all([
+    prisma.chatGroup.findMany({
+      where: {
+        spaceId: actor.spaceId,
+        archivedAt: null,
+        members: { some: { botId: actor.botId, bot: { archivedAt: null } } },
+        thread: { isNot: null },
       },
-    },
-    orderBy: { createdAt: "asc" },
-    take: 40,
-  });
+      select: {
+        id: true,
+        name: true,
+        members: {
+          where: { bot: { archivedAt: null } },
+          select: { bot: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 40,
+    }),
+    loadActiveAtlasCluster(prisma, actor.spaceId),
+  ]);
+  const restrictedClusterId = cluster?.members.some((member) => member.botId === actor.botId)
+    ? cluster.id
+    : null;
+  const visibleGroups = restrictedClusterId
+    ? groups.filter((group) => group.id === restrictedClusterId)
+    : groups;
   return renderBotGroupDirectory(
-    groups.map((group) => ({
+    visibleGroups.map((group) => ({
       id: group.id,
       name: group.name,
       members: group.members.map((member) => member.bot),

@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CalendarEntry } from "@rakazo/contracts";
+import { buildDailySchedulePayload } from "@rakazo/chat-ui/daily-schedule";
+import { ParallaxCard } from "@rakazo/chat-ui/parallax-card.web";
 import { followStream } from "@rakazo/core";
 import { darkTokens } from "@rakazo/ui-tokens";
 import { Button } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, CalendarDays, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -70,9 +71,10 @@ export function TodayPage() {
   const agents = useQuery(queries.usage.agents.queryOptions());
   const [saved, setSaved] = useState(false);
   const feed = useQuery(queries.briefing.list.queryOptions({ input: { saved } }));
-  const events = (calendar.data ?? [])
-    .filter((entry: CalendarEntry) => !entry.allDay && new Date(entry.startsAt) >= new Date())
-    .slice(0, 4);
+  const schedulePayload = buildDailySchedulePayload(calendar.data ?? [], {
+    locale,
+    title: t`Upcoming`,
+  });
   const usage = agents.data ?? [];
   const totals = usage.reduce(
     (sum, agent) => ({
@@ -85,10 +87,6 @@ export function TodayPage() {
   const costKnown = usage.some((agent) => agent.costUsd !== null);
   const tokenPartial = usage.some((agent) => agent.partial?.includes("totalTokens"));
   const costPartial = usage.some((agent) => agent.partial?.includes("costUsd"));
-  const time = (entry: CalendarEntry) =>
-    new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(
-      new Date(entry.startsAt),
-    );
   const dateLabel = new Intl.DateTimeFormat(locale, {
     weekday: "long",
     month: "long",
@@ -109,35 +107,22 @@ export function TodayPage() {
         </h1>
       </header>
       <div className="grid gap-3 lg:grid-cols-2">
-        <Surface title={t`Upcoming`} icon={<CalendarDays size={17} />}>
-          {calendar.isPending ? (
-            <p className="text-sm text-muted-foreground">
-              <Trans>Loading…</Trans>
-            </p>
-          ) : events.length ? (
-            <ul className="space-y-2">
-              {events.map((entry) => (
-                <li key={entry.id} className="flex min-w-0 items-center justify-between gap-3">
-                  <span className="min-w-0 truncate">{entry.title}</span>
-                  <bdi dir="ltr" className="shrink-0 text-sm text-muted-foreground">
-                    {time(entry)}
-                  </bdi>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              <Trans>No upcoming events</Trans>
-            </p>
-          )}
-          <Link
-            className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-            to="/app/calendar"
-          >
-            <Trans>Calendar</Trans>
-            <ArrowUpRight size={13} />
-          </Link>
-        </Surface>
+        <ParallaxCard
+          variant="schedule"
+          payload={schedulePayload}
+          loading={calendar.isPending}
+          loadingLabel={t`Loading…`}
+          emptyLabel={t`No upcoming events`}
+          footerAction={
+            <Link
+              className="inline-flex items-center gap-1 text-label text-muted-foreground hover:text-foreground"
+              to="/app/calendar"
+            >
+              <Trans>Calendar</Trans>
+              <ArrowUpRight size={13} />
+            </Link>
+          }
+        />
         <Surface title={t`Briefing`} icon={<Sparkles size={17} />}>
           <div className="grid gap-3">
             <Button variant="secondary" size="sm" onClick={() => setSaved(!saved)}>
@@ -174,6 +159,9 @@ export function TodayPage() {
             </p>
           ) : null}
         </Surface>
+        <div className="min-w-0 lg:col-span-2">
+          <ParallaxCard variant="roster" />
+        </div>
       </div>
     </main>
   );

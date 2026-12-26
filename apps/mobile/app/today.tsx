@@ -1,10 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
+import { buildDailySchedulePayload } from "@rakazo/chat-ui/daily-schedule";
 import { darkTokens, mobileRadius } from "@rakazo/ui-tokens";
 import { useIsFocused, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AgentsRosterCard } from "../components/cards/agents-roster-card";
 import { BriefingCard } from "../components/cards/briefing-card";
+import { DailyScheduleCard } from "../components/cards/daily-schedule-card";
 import { isServerReachable, subscribeServerReachable } from "../lib/api/api";
 import { useSpaceChanges } from "../lib/api/roster-signals";
 import { useSideInsets } from "../lib/layout/side-insets";
@@ -42,9 +45,10 @@ export default function TodayScreen() {
   });
   const calendar = useScreenQuery(rpcQuery("calendar/range", todayWindow()));
   const usage = useScreenQuery(rpcQuery("usage/agents"));
-  const eventRows = (calendar.data ?? [])
-    .filter((entry) => !entry.allDay && new Date(entry.startsAt) >= new Date())
-    .slice(0, 4);
+  const schedulePayload = buildDailySchedulePayload(calendar.data ?? [], {
+    locale: i18n.locale,
+    title: t`Upcoming`,
+  });
   const totals = (usage.data ?? []).reduce(
     (sum, agent) => ({
       tokens: sum.tokens + (agent.totalTokens ?? 0),
@@ -61,7 +65,6 @@ export default function TodayScreen() {
     month: "long",
     day: "numeric",
   }).format(new Date());
-  const time = new Intl.DateTimeFormat(i18n.locale, { hour: "numeric", minute: "2-digit" });
 
   return (
     <ScrollView
@@ -74,25 +77,13 @@ export default function TodayScreen() {
         {date}
         {!online ? ` · ${t`Offline`}` : ""}
       </Text>
-      <Card title={t`Upcoming`}>
-        {calendar.isPending ? (
-          <Text style={styles.muted}>{t`Loading…`}</Text>
-        ) : eventRows.length ? (
-          eventRows.map((event) => (
-            <View key={event.id} style={styles.line}>
-              <Text numberOfLines={1} style={styles.body}>
-                {event.title}
-              </Text>
-              <Text style={styles.time} accessibilityLabel={time.format(new Date(event.startsAt))}>
-                {time.format(new Date(event.startsAt))}
-              </Text>
-            </View>
-          ))
-        ) : (
-          <Text style={styles.muted}>{t`No upcoming events`}</Text>
-        )}
-        <Action label={t`Calendar`} onPress={() => router.push("/calendar")} />
-      </Card>
+      <DailyScheduleCard
+        payload={schedulePayload}
+        loading={calendar.isPending}
+        loadingLabel={t`Loading…`}
+        emptyLabel={t`No upcoming events`}
+        footerAction={<Action label={t`Calendar`} onPress={() => router.push("/calendar")} />}
+      />
       <Card title={t`Briefing`}>
         <Action label={saved ? t`Today` : t`Favorites`} onPress={() => setSaved(!saved)} />
         {feed.isError && !feed.data ? (
@@ -118,6 +109,7 @@ export default function TodayScreen() {
             : "—"}
         </Text>
       </Card>
+      <AgentsRosterCard />
     </ScrollView>
   );
 }

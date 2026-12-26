@@ -20,6 +20,7 @@ import {
 import type { PrismaClient } from "@rakazo/db";
 import {
   appendEventInTransaction,
+  checkAtlasClusterMessagePolicy,
   createThreadMessageInTransaction,
   ensureMemberThread,
   isPrivateBot,
@@ -239,6 +240,14 @@ export async function messageBot(
     return { ok: false as const, error: unresolvedBotError(reachable, sender.id) };
   }
   if (target.id === sender.id) return { ok: false as const, error: "a bot cannot message itself" };
+  const routing = await checkAtlasClusterMessagePolicy(
+    deps.prisma,
+    run.spaceId,
+    sender,
+    target,
+    message,
+  );
+  if (!routing.ok) return { ok: false as const, error: routing.error };
   const route = await botMessageRoute(deps.prisma, run, target);
   if ("error" in route) return { ok: false as const, error: route.error };
   const returnFrom = options?.returnFrom;
