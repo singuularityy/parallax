@@ -160,6 +160,10 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   thread_reads: bySpace,
   messages: { space: `"threadId" IN (${SPACE_THREADS})` },
   pruned_message_nonces: { space: `"threadId" IN (${SPACE_THREADS})` },
+  interactive_cards: bySpace,
+  interactive_card_submissions: bySpace,
+  interactive_card_events: bySpace,
+  agent_briefing_items: bySpace,
   events: bySpace,
   tasks: bySpace,
   task_callbacks: bySpace,
@@ -342,6 +346,7 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
     skip: "a computer's lease ends with the run that held it",
     ...leftWith(`"computerId" IN (${SPACE_COMPUTERS})`),
   },
+  interactive_card_sa_sessions: { skip: TRANSIENT, ...leftWith(IN_SPACES) },
   leases: { skip: TRANSIENT },
   feedback_reports: {
     skip: "feedback was sent to the source's operator",

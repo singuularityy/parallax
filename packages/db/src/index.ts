@@ -39,6 +39,7 @@ export * from "./bots/memory-config.js";
 export * from "./bots/memory-suggestions.js";
 export * from "./bots/roster-changes.js";
 export * from "./bots/teaching-recordings.js";
+export * from "./cards/interactive-cards.js";
 export * from "./computers/computer-runs.js";
 export * from "./computers/computers.js";
 export * from "./database/client.js";

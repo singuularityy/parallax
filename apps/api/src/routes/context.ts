@@ -65,6 +65,7 @@ import {
 import { ClientError } from "@rakazo/core";
 import {
   createGroupRepos,
+  createInteractiveCardStore,
   createRepos,
   personalModelIn,
   recordSecurityEvent,
@@ -79,6 +80,8 @@ import { createAgentSkillsService } from "../bots/agent-skills.js";
 import { createBotRemoval } from "../bots/bot-removal.js";
 import { rosterChangeFor } from "../bots/roster-procedures.js";
 import { createTaughtSkillsService } from "../bots/taught-skills.js";
+import { createSaIsolation } from "../cards/sa-isolation.js";
+import { createInteractiveCardService } from "../cards/service.js";
 import { createMcpServers } from "../integrations/mcp-servers.js";
 import { createModelConnector, prepareAllowedThinkingLevels } from "../models/model-credentials.js";
 import type { RouterDeps } from "../router.js";
@@ -776,6 +779,17 @@ export function createRouterContext(deps: RouterDeps) {
     prisma: deps.prisma,
     onTicketChange: deps.ticketChanges,
   };
+  const cards = createInteractiveCardService({
+    store: deps.cards?.store ?? createInteractiveCardStore(deps.prisma),
+    sa: createSaIsolation({
+      endpoint: deps.cards?.saEndpoint ?? deps.env?.saIsolatedEndpoint,
+      fetch: deps.cards?.saFetch,
+      secret: deps.cards?.saSecret ?? deps.env?.screenProxySecret ?? "",
+    }),
+    now: deps.cards?.now,
+    newId: deps.cards?.newId,
+    newIdempotencyKey: deps.cards?.newIdempotencyKey,
+  });
 
   return {
     deps,
@@ -810,6 +824,7 @@ export function createRouterContext(deps: RouterDeps) {
     collectionsEnabled,
     mailEnabled,
     ticketDeps,
+    cards,
   };
 }
 

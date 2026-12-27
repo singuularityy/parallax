@@ -51,6 +51,7 @@ import {
   resolveComputerEgressMode,
   resolveComputerImage,
   resolveComputerMounts,
+  resolveSaBrowserProxyPacUrl,
   resolveScreenNetworkMode,
   resolveScreenPublishTarget,
   resolveSpaceComputerLimit,
@@ -259,6 +260,33 @@ describe("graphical computer spec", () => {
       expect(() => resolveComputerBrowserProxyPacUrl(value)).toThrow(
         /SANDBOX_COMPUTER_BROWSER_PROXY_PAC_URL/,
       );
+  });
+
+  it("builds a fail-closed PAC from the shared Saudi browser proxy endpoint", () => {
+    expect(resolveSaBrowserProxyPacUrl(undefined)).toBeUndefined();
+    const pac = resolveSaBrowserProxyPacUrl("http://proxy.example.test:3128");
+    if (!pac) throw new Error("expected a PAC URL");
+    expect(pac).toMatch(/^data:application\/x-ns-proxy-autoconfig;base64,/);
+    const script = Buffer.from(pac.slice(pac.indexOf(",") + 1), "base64").toString();
+    expect(script).toContain('return "PROXY proxy.example.test:3128"');
+    expect(script).not.toContain("DIRECT");
+
+    const tlsPac = resolveSaBrowserProxyPacUrl("https://proxy.example.test");
+    if (!tlsPac) throw new Error("expected a PAC URL");
+    const tlsScript = Buffer.from(tlsPac.slice(tlsPac.indexOf(",") + 1), "base64").toString();
+    expect(tlsScript).toContain('return "HTTPS proxy.example.test:443"');
+
+    for (const value of [
+      "proxy.example.test:3128",
+      "ftp://proxy.example.test:3128",
+      "http://user:pass@proxy.example.test:3128",
+      "http://proxy.example.test:3128/path",
+      "http://localhost:3128",
+      "http://127.0.0.1:3128",
+      "http://[::1]:3128",
+      "http://host.docker.internal:3128",
+    ])
+      expect(() => resolveSaBrowserProxyPacUrl(value)).toThrow(/SA_BROWSER_PROXY_URL/);
   });
 
   it("hands computers the browser PAC URL only when configured", () => {

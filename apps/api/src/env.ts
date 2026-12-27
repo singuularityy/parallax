@@ -146,6 +146,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Shared bearer token for the updater sidecar (RAKAZO_UPDATER_TOKEN). */
   updaterToken: string | undefined;
   screenProxySecret: string;
+  /** Optional public HTTPS endpoint for the isolated sa browser route. */
+  saIsolatedEndpoint?: string;
   sandboxProvider: string;
   cloudAgentProvider: string;
   cloudAgentSpaceId: string | undefined;
@@ -458,6 +460,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     updaterUrl: updaterUrlFromEnv(source.RAKAZO_UPDATER_URL),
     updaterToken: optional(source.RAKAZO_UPDATER_TOKEN),
     screenProxySecret: resolveScreenProxySecret(source),
+    saIsolatedEndpoint: optional(source.SA_ISOLATED_ENDPOINT),
     sandboxProvider,
     cloudAgentProvider,
     cloudAgentSpaceId: optional(source.CLOUD_AGENT_SPACE_ID),

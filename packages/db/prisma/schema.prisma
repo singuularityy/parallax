@@ -1065,6 +1065,7 @@ model Space {
   memorySuggestions           MemorySuggestion[]
   agentHomes                  AgentHome[]
   browserProfiles             BrowserProfile[]
+  interactiveCards            InteractiveCard[]
   artifacts                   Artifact[]
   pages                       Page[]
   sidebarPins                 SidebarPin[]
@@ -1631,6 +1632,7 @@ model Thread {
   runs                        Run[]
   routines                    Routine[]
   phoneCalls                  PhoneCall[]
+  interactiveCards            InteractiveCard[]
 
   @@index([spaceId])
   @@index([spaceId, userId])
@@ -1667,6 +1669,7 @@ model ThreadRead {
 
 model Message {
   briefingItems AgentBriefingItem[]
+  interactiveCards InteractiveCard[]
   sideChats        Thread[]  @relation("SideChats")
   id               String    @id @default(cuid())
   threadId         String
@@ -4387,4 +4390,89 @@ model AgentBriefingItem {
   @@index([spaceId,userId,createdAt])
   @@index([messageId])
   @@map("agent_briefing_items")
+}
+
+/// One server-issued interactive card bound to a message. Text fences are previews only until
+/// a server-issued row exists here.
+model InteractiveCard {
+  id             String                       @id
+  spaceId        String
+  space          Space                        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  threadId       String
+  thread         Thread                       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  messageId      String
+  message        Message                      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  cardType       String
+  card           Json
+  cardVersion    Int
+  idempotencyKey String
+  auditRef       String
+  serverIssued   Boolean                      @default(true)
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  submissions    InteractiveCardSubmission[]
+  events         InteractiveCardEvent[]
+  saSessions     InteractiveCardSaSession[]
+
+  @@index([spaceId, messageId])
+  @@index([threadId])
+  @@map("interactive_cards")
+}
+
+/// Atomic idempotency ledger. The unique key is scoped to one actor, workspace and card.
+model InteractiveCardSubmission {
+  id             String          @id
+  spaceId        String
+  cardId         String
+  card           InteractiveCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  messageId      String
+  actorUserId    String
+  idempotencyKey String
+  cardVersion    Int
+  auditRef       String
+  action         String
+  intentValue    Json?
+  route          String
+  resultCard     Json
+  resultVersion  Int
+  createdAt      DateTime        @default(now())
+
+  @@unique([spaceId, actorUserId, cardId, idempotencyKey])
+  @@index([cardId, createdAt])
+  @@map("interactive_card_submissions")
+}
+
+/// Append-only lifecycle events for approvals, rides, handoffs and browser leases.
+model InteractiveCardEvent {
+  id          String          @id
+  spaceId     String
+  cardId      String
+  card        InteractiveCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  messageId   String
+  type        String
+  actorUserId String?
+  cardVersion Int
+  eventDetail Json
+  createdAt   DateTime        @default(now())
+
+  @@index([cardId, createdAt])
+  @@map("interactive_card_events")
+}
+
+/// Isolated `sa` browser lease. A card has actions on the `sa` route only while a matching
+/// public endpoint and active lease exist. Never falls back to the host or loopback.
+model InteractiveCardSaSession {
+  id           String          @id
+  spaceId      String
+  cardId       String
+  card         InteractiveCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  holderUserId String?
+  holderLabel  String
+  endpoint     String
+  expiresAt    DateTime
+  releasedAt   DateTime?
+  createdAt    DateTime        @default(now())
+
+  @@index([spaceId, cardId])
+  @@map("interactive_card_sa_sessions")
 }

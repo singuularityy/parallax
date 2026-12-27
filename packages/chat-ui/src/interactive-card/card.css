@@ -1,0 +1,116 @@
+.px-card {
+  --panel: #000;
+  --line: #333339;
+  --ink: #fafafa;
+  --muted: #c1c1cd;
+  --lead: #c4b5fd;
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  width: min(100%, 34rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: start;
+}
+.px-card :is(header, .px-actions, .px-timeline) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+.px-card :is(header span, .px-timeline li) {
+  border-radius: 8px;
+  background: #18181b;
+  padding: 0.2rem 0.48rem;
+  font-size: 0.78rem;
+}
+.px-card :is(small, legend, del) {
+  color: var(--muted);
+  font-size: 0.78rem;
+  display: block;
+}
+.px-card :is(button, select, input:not([type="radio"], [type="checkbox"])) {
+  border-radius: 9px;
+  background: #18181b;
+  padding: 0.48rem 0.7rem;
+  color: inherit;
+  max-width: 100%;
+  min-height: 2.4rem;
+  border: 1px solid var(--line);
+  font: inherit;
+}
+.px-card :is(select, input:not([type="radio"], [type="checkbox"])) {
+  display: block;
+  width: 100%;
+}
+.px-card button {
+  cursor: pointer;
+  justify-self: start;
+}
+.px-card button:disabled {
+  cursor: default;
+  color: #aaaab5;
+  background: #0e0e11;
+}
+.px-card button:enabled:hover,
+.px-card [aria-current="step"],
+.px-card header strong,
+.px-card form button[type="submit"] {
+  color: var(--lead);
+  background: #221c36;
+}
+.px-card :focus-visible,
+.px-tools :focus-visible {
+  outline: 2px solid var(--lead, #a78bfa);
+  outline-offset: 2px;
+}
+.px-card .px-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-block: 0.4rem;
+  accent-color: var(--lead);
+}
+.px-option span {
+  min-width: 0;
+}
+.px-option :is(bdi, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.px-card :is(fieldset, form, .px-pair > div) {
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.px-card .px-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+}
+.px-card ol.px-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.px-card [role="status"]:empty {
+  display: none;
+}
+.px-card img {
+  max-width: 100%;
+  height: auto;
+}
+.px-card summary,
+.px-tools summary {
+  cursor: pointer;
+}

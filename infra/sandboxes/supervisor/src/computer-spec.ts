@@ -283,6 +283,52 @@ const BROWSER_PROXY_PAC_PROTOCOLS: Record<string, true> = {
   "data:": true,
 };
 
+export function resolveSaBrowserProxyPacUrl(
+  value = process.env.SA_BROWSER_PROXY_URL,
+): string | undefined {
+  const raw = (value ?? "").trim();
+  if (!raw) return undefined;
+  const fail = (reason: string) => new Error(`Unsupported SA_BROWSER_PROXY_URL: ${reason}`);
+  let endpoint: URL;
+  try {
+    endpoint = new URL(raw);
+  } catch {
+    throw fail("expected an absolute http:// or https:// proxy URL");
+  }
+  if (endpoint.protocol !== "http:" && endpoint.protocol !== "https:")
+    throw fail("expected an http:// or https:// proxy URL");
+  if (
+    endpoint.username ||
+    endpoint.password ||
+    endpoint.pathname !== "/" ||
+    endpoint.search ||
+    endpoint.hash
+  )
+    throw fail("credentials, paths, queries, and fragments are not supported");
+  const hostname = endpoint.hostname
+    .replace(/^\[|\]$/g, "")
+    .toLowerCase()
+    .replace(/\.$/, "");
+  const ipVersion = isIP(hostname);
+  if (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname === "host.docker.internal" ||
+    hostname === "gateway.docker.internal" ||
+    hostname === "0.0.0.0" ||
+    hostname === "::" ||
+    (ipVersion === 4 && hostname.startsWith("127.")) ||
+    (ipVersion === 6 && hostname === "::1")
+  )
+    throw fail("loopback and Docker-host endpoints are not allowed");
+
+  const port = endpoint.port || (endpoint.protocol === "https:" ? "443" : "80");
+  const proxyHost = endpoint.port ? endpoint.host : `${endpoint.host}:${port}`;
+  const directive = endpoint.protocol === "https:" ? "HTTPS" : "PROXY";
+  const script = `function FindProxyForURL() { return ${JSON.stringify(`${directive} ${proxyHost}`)}; }`;
+  return `data:application/x-ns-proxy-autoconfig;base64,${Buffer.from(script).toString("base64")}`;
+}
+
 /**
  * Proxy auto-config (PAC) script for the bot browser, from SANDBOX_COMPUTER_BROWSER_PROXY_PAC_URL:
  * an absolute http://, https:// or data: URL. The script decides per request which sites go

@@ -20164,3 +20164,263 @@ msgstr "توكن"
 #: apps/web/src/pages/Today.tsx
 msgid "agents active"
 msgstr "وكلاء نشطون"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Edit scope"
+msgstr "تعديل النطاق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Confirm selection"
+msgstr "تأكيد الاختيار"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Let bot decide"
+msgstr "تفويض الوكيل"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Open map"
+msgstr "فتح الخريطة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Send to Tasks"
+msgstr "إرسال إلى المهام"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Add to calendar"
+msgstr "إضافة للتقويم"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Request approval"
+msgstr "طلب الموافقة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Cancel ride"
+msgstr "إلغاء الرحلة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Release"
+msgstr "تحرير الجلسة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Hand off"
+msgstr "تسليم الجلسة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Keep first"
+msgstr "الإبقاء على الأول"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Keep second"
+msgstr "الإبقاء على الثاني"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Checking status…"
+msgstr "جارٍ التحقق…"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Submitting…"
+msgstr "جارٍ الإرسال…"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Could not verify the result"
+msgstr "تعذّر التحقق من النتيجة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Conflicting update"
+msgstr "تحديث متعارض"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Out of date"
+msgstr "نسخة قديمة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Confirmed"
+msgstr "تم التأكيد"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Retry status check"
+msgstr "إعادة التحقق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Locked"
+msgstr "مقفلة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Released"
+msgstr "تم التحرير"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Draft"
+msgstr "مسودة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Awaiting approval"
+msgstr "بانتظار الموافقة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Dispatching"
+msgstr "جارٍ طلب السائق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Driver assigned"
+msgstr "تم تعيين السائق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Arriving"
+msgstr "في الطريق إليك"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Won’t do"
+msgstr "لن تُنفذ"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Reason (optional)"
+msgstr "السبب (اختياري)"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Requested scope"
+msgstr "النطاق المطلوب"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Confirm action"
+msgstr "تأكيد الإجراء"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Copy address"
+msgstr "نسخ العنوان"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Task column"
+msgstr "عمود المهمة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Pickup"
+msgstr "الانطلاق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Destination"
+msgstr "الوجهة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Estimated fare"
+msgstr "الأجرة المتوقعة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Estimated arrival"
+msgstr "الوصول المتوقع"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Receipt"
+msgstr "الإيصال"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Lease owner"
+msgstr "صاحب الجلسة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Session preview"
+msgstr "معاينة الجلسة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Isolated Saudi browser"
+msgstr "متصفح سعودي معزول"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "In app"
+msgstr "داخل التطبيق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "On this device"
+msgstr "على هذا الجهاز"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Action unavailable"
+msgstr "الإجراء غير متاح"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Read only"
+msgstr "للقراءة فقط"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Unsupported card"
+msgstr "بطاقة غير مدعومة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Audit reference"
+msgstr "مرجع التدقيق"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Expires in"
+msgstr "تنتهي خلال"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Core"
+msgstr "رئيسي"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Atlas cluster"
+msgstr "مجموعة أطلس"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Low risk"
+msgstr "مخاطر منخفضة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Medium risk"
+msgstr "مخاطر متوسطة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "High risk"
+msgstr "مخاطر عالية"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Critical risk"
+msgstr "مخاطر حرجة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Selection limit"
+msgstr "حد الاختيار"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Before"
+msgstr "قبل"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "After"
+msgstr "بعد"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Ride"
+msgstr "رحلة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "External send"
+msgstr "إرسال خارجي"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Schedule change"
+msgstr "تغيير الجدول"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Browser action"
+msgstr "إجراء في المتصفح"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Route unverified"
+msgstr "المسار غير مؤكد"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Message preview"
+msgstr "معاينة الرسالة"
+
+#: apps/web/src/components/messages/interactive-copy.ts
+msgid "Refresh status"
+msgstr "تحديث الحالة"
+
+#: apps/web/src/pages/shell/chat/bot-run.tsx
+msgid "Inspect trace"
+msgstr "فحص السجل"
+
+#: apps/web/src/pages/shell/chat/bot-run.tsx
+msgid "Rerun"
+msgstr "إعادة التشغيل"
