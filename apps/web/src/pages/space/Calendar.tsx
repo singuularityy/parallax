@@ -8,8 +8,10 @@ import {
   localDateKey,
   monthGridDays,
   startOfDayLocal,
+  textDirectionForLocale,
 } from "@rakazo/core";
 import {
+  Badge,
   Button,
   buttonVariants,
   Dialog,
@@ -82,14 +84,26 @@ const INITIAL_RANGE = (() => {
   };
 })();
 
-const VIEW_LABELS: Record<string, string> = {
-  dayGridMonth: "شهري",
-  dayGridWeek: "أسبوعي",
-  listWeek: "قائمة",
-};
-
 export function CalendarPage() {
   const { t, i18n } = useLingui();
+  const locale = i18n.locale || "en";
+  const direction = textDirectionForLocale(locale);
+  const viewLabels: Record<string, string> = {
+    dayGridMonth: t`Monthly`,
+    dayGridWeek: t`Weekly`,
+    listWeek: t`List`,
+  };
+  const statusLabels: Record<CalendarEntryStatus, string> = {
+    planned: t`Planned`,
+    done: t`Done`,
+    cancelled: t`Cancelled`,
+  };
+  const entryLabels = {
+    allDay: t`All day`,
+    routine: t`Routine`,
+    meeting: t`Meeting`,
+    entry: t`Entry`,
+  };
   const rail = useAppRail();
   const workspaceApps = useWorkspaceApps();
   const collectionsEnabled = workspaceApps.some((app) => app.id === "collections");
@@ -190,7 +204,7 @@ export function CalendarPage() {
   return (
     <div
       className="rk-monarch-calendar flex h-full min-w-0 flex-col overflow-hidden text-foreground"
-      dir="rtl"
+      dir={direction}
     >
       <header className="app-drag flex flex-wrap items-center gap-2 border-b px-3 py-3 sm:gap-3 sm:px-4">
         {desktopBridge() ? <WindowChrome besideRail={rail} /> : null}
@@ -218,7 +232,7 @@ export function CalendarPage() {
             variant="segmented"
             size="sm"
             spacing={1}
-            aria-label="تصفية أحداث التقويم"
+            aria-label={t`Filter`}
             value={[filter]}
             onValueChange={(values) => {
               const next = values[0];
@@ -227,9 +241,15 @@ export function CalendarPage() {
               }
             }}
           >
-            <ToggleGroupItem value="all">الكل</ToggleGroupItem>
-            <ToggleGroupItem value="sessions">جلساتي</ToggleGroupItem>
-            <ToggleGroupItem value="routines">روتين الوكلاء</ToggleGroupItem>
+            <ToggleGroupItem value="all">
+              <Trans>All</Trans>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="sessions">
+              <Trans>Personal</Trans>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="routines">
+              <Trans>Routines</Trans>
+            </ToggleGroupItem>
           </ToggleGroup>
 
           <Button
@@ -261,14 +281,14 @@ export function CalendarPage() {
             className="min-h-0 flex-1"
             height="100%"
             availableViews={["dayGridMonth", "dayGridWeek", "listWeek"]}
-            viewLabels={VIEW_LABELS}
-            todayLabel="اليوم"
+            viewLabels={viewLabels}
+            todayLabel={t`Today`}
             editable
             selectable
             nowIndicator
             navLinks
-            direction="rtl"
-            locale="ar"
+            direction={direction}
+            locale={locale}
             events={calendarEvents}
             datesSet={(arg) => {
               const nextFrom = arg.start.toISOString();
@@ -344,31 +364,44 @@ export function CalendarPage() {
           className="rk-cal-scope rk-cal-dialog max-w-md w-full border-0 bg-transparent p-0 shadow-none"
         >
           <DialogHeader className="sr-only">
-            <DialogTitle>{activeEntry?.title ?? "تفاصيل الحدث"}</DialogTitle>
+            <DialogTitle>{activeEntry?.title ?? t`Details`}</DialogTitle>
           </DialogHeader>
           {activeEntry ? (
             <div className="flex flex-col gap-3">
               <CalendarCard
                 mode="details"
-                locale="ar"
+                locale={locale}
+                copy={{
+                  edit: t`Edit`,
+                  closeDetails: t`Close`,
+                  timeLabel: t`Time`,
+                  dateLabel: t`Date`,
+                  openLink: t`Open link`,
+                  save: t`Save`,
+                  cancel: t`Cancel`,
+                }}
                 accentColor={calendarEntryColor(activeEntry)}
                 agentProfiles={agentProfiles}
-                event={toCalendarCardEvent(activeEntry, i18n, activeBotName)}
+                event={toCalendarCardEvent(activeEntry, i18n, activeBotName, entryLabels)}
                 onClose={() => setSelectedEntry(null)}
                 onEdit={() => {
                   if (activeEntry.editable && activeEntry.recordId) {
                     setEditingEntry(activeEntry);
                   } else {
-                    toast.info("هذا الحدث للعرض فقط ولا يمكن تعديله من هنا");
+                    toast.info(t`This entry cannot be edited here.`);
                   }
                 }}
                 onRemind={(_event, active) => {
-                  toast.success(active ? "تم تفعيل التذكير قبل 15 دقيقة" : "تم إلغاء التذكير");
+                  toast.success(active ? t`Reminder set` : t`Reminder removed`);
                 }}
               />
-              {(activeEntry.collectionId && collectionsEnabled) ||
+              {activeEntry.status ||
+              (activeEntry.collectionId && collectionsEnabled) ||
               (activeEntry.routineId && activeEntry.botId) ? (
                 <div className="flex flex-wrap items-center gap-2 px-1">
+                  {activeEntry.status ? (
+                    <Badge variant="secondary">{statusLabels[activeEntry.status]}</Badge>
+                  ) : null}
                   {activeEntry.collectionId && collectionsEnabled ? (
                     <Link
                       to={`/app/collections/${encodeURIComponent(activeEntry.collectionId)}`}
