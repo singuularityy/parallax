@@ -1117,6 +1117,19 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["botSecrets/list"],
       ["botSecrets/put"],
       ["botSecrets/remove"],
+      ["cards/read", { messageId: "missing-message", cardId: "missing-card" }],
+      [
+        "cards/submit",
+        {
+          messageId: "missing-message",
+          cardId: "missing-card",
+          cardVersion: 1,
+          idempotencyKey: "missing-card-key-1",
+          auditRef: "missing-audit",
+          action: "approve",
+          route: "app",
+        },
+      ],
     ]);
 
     const results = await Promise.all(

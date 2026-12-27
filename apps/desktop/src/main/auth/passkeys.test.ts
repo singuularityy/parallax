@@ -105,9 +105,9 @@ describe("self-hosted passkey domain", () => {
 
   it("associates the build with RAKAZO_PASSKEY_RP_ID", async () => {
     const passkeys = await load(" Parallax.Example.org ");
-    expect(passkeys.PASSKEY_RP_ID).toBe("rakazo.example.org");
+    expect(passkeys.PASSKEY_RP_ID).toBe("parallax.example.org");
     expect(passkeys.passkeyEntitlements(base, "ABCDE12345", pkg.build.appId)).toContain(
-      "<string>webcredentials:rakazo.example.org</string>",
+      "<string>webcredentials:parallax.example.org</string>",
     );
   });
 

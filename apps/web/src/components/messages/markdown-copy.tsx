@@ -1,8 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
+import { CardLabels } from "@rakazo/chat-ui/interactive-card.web";
 import type { MarkdownCopy } from "@rakazo/chat-ui/web";
 import { MarkdownCopyProvider } from "@rakazo/chat-ui/web";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
+import { useInteractiveCopy } from "./interactive-copy";
 
 /** Translated strings for the table card and code/diagram copy buttons markdown draws. */
 export function MarkdownChrome({ children }: { children: ReactNode }) {
@@ -33,5 +35,9 @@ export function MarkdownChrome({ children }: { children: ReactNode }) {
     }),
     [locale, t],
   );
-  return <MarkdownCopyProvider copy={copy}>{children}</MarkdownCopyProvider>;
+  return (
+    <CardLabels value={useInteractiveCopy()}>
+      <MarkdownCopyProvider copy={copy}>{children}</MarkdownCopyProvider>
+    </CardLabels>
+  );
 }

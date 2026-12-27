@@ -11,11 +11,11 @@ import { computerImageEnsurer } from "./computer-image.js";
 import {
   assertComputerMountSources,
   COMPUTER_IMAGE,
-  resolveComputerBrowserProxyPacUrl,
   resolveComputerComputeGpus,
   resolveComputerDns,
   resolveComputerEgressMode,
   resolveComputerMounts,
+  resolveSaBrowserProxyPacUrl,
   resolveScreenNetworkMode,
   resolveTeamScreenLimit,
 } from "./computer-spec.js";
@@ -40,7 +40,10 @@ export const computerEgressSetting = resolveComputerEgressMode();
 export const computerDns = resolveComputerDns();
 export const computerSubnets = resolveComputerSubnets();
 export const computerComputeGpus = resolveComputerComputeGpus();
-export const computerBrowserProxyPacUrl = resolveComputerBrowserProxyPacUrl();
+const saBrowserProxyPacUrl = resolveSaBrowserProxyPacUrl();
+if (process.env.NODE_ENV === "production" && !saBrowserProxyPacUrl)
+  throw new Error("SA_BROWSER_PROXY_URL is required in production");
+export const computerBrowserProxyPacUrl = saBrowserProxyPacUrl;
 export const computerMounts = resolveComputerMounts(undefined, [dataDir, dockerSocketPath]);
 // Docker follows symlinks in a bind source, so also check where a locally visible source points.
 assertComputerMountSources(

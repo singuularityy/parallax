@@ -67,6 +67,9 @@ overrides:
   fast-xml-parser@>=5 <5.12.1: 5.12.1
   ajv@>=8 <8.18.0: 8.20.0
   terser@>=5 <5.51.3: 5.51.3
+  parse5@<8.1.1: 8.1.1
+  domutils@<4.1.0: 4.1.0
+  es-toolkit@<1.53.1: 1.53.1
   yaml@>=2 <2.8.3: 2.9.1
   # Legacy glob callbacks in asar and rimraf and the EAS merge import are patched below.
   glob@<14.0.6: 14.0.6

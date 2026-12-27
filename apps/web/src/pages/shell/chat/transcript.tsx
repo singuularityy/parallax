@@ -702,6 +702,15 @@ export const Transcript = memo(function Transcript({
         <div
           ref={scrollRef}
           data-testid="transcript"
+          onKeyDownCapture={(event) => {
+            if (
+              (event.key === "Enter" || event.key === " ") &&
+              event.target instanceof Element &&
+              event.target.closest(".px-card, .px-tools")
+            ) {
+              pauseFollowing(event.currentTarget.scrollTop);
+            }
+          }}
           onPointerDown={(event) => {
             // A native scrollbar drag on a Page preview scrolls only the preview.
             if (event.target instanceof Element && event.target.matches(PAGE_PREVIEW_SCROLL))

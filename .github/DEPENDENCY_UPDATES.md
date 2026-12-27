@@ -13,6 +13,9 @@ Configure two repository Actions secrets before the first run:
   permissions. It persists refreshed login credentials and publishes PRs whose
   checks start automatically.
 
+The `Translation catalogs` workflow also uses `GH_DEPENDENCY_UPDATES_PAT` to open
+or update its pull request.
+
 Create a separate file-backed Codex login for this workflow using a temporary
 `CODEX_HOME`, then upload it without printing credentials:
 

@@ -41,6 +41,7 @@ import { ActionCard, ActionRenderer } from "./agent-cards.web";
 import { CalendarCard } from "./calendar-card";
 import { isClosedStreamingFence, parseCalendarFence } from "./calendar-event";
 import { CheckIcon, CopyIcon, GlobeIcon, ImageIcon } from "./icons";
+import { useBotFence } from "./interactive-card/card.web";
 import type { ChatMarkdownProps, TrustedLinkSites } from "./markdown";
 import {
   closeUnterminatedFence,
@@ -194,16 +195,6 @@ function fenceLanguage(node: MarkdownHast | undefined): string {
   return typeof language === "string" ? language.slice("language-".length) : "";
 }
 
-/** The source of a ```mermaid fence, or undefined for any other block. */
-function mermaidFenceSource(node: MarkdownHast | undefined): string | undefined {
-  const code = codeElement(node);
-  if (!isMermaidFence(fenceLanguage(node))) {
-    return undefined;
-  }
-  const source = codeText(code);
-  return source.trim() ? source.trimEnd() : undefined;
-}
-
 function MermaidDiagram({ source, fallback }: { source: string; fallback: ReactNode }) {
   const copy = useMarkdownCopy();
   const svg = useMermaidSvg(source);
@@ -235,8 +226,8 @@ function MarkdownPre({
   const renderAction = useContext(ActionRenderer);
   const streamingSource = useContext(StreamingSourceContext);
   const language = fenceLanguage(node);
-  const diagram = mermaidFenceSource(node);
   const code = codeText(codeElement(node));
+  const diagram = isMermaidFence(language) && code.trim() ? code.trimEnd() : undefined;
   const prose = isProseFence(language, code);
   const codeBlock = <CodeBlock {...props} copyable={/\S/.test(code)} prose={prose} />;
   const closed = isClosedStreamingFence(
@@ -244,6 +235,8 @@ function MarkdownPre({
     node?.position?.start?.offset,
     node?.position?.end?.offset,
   );
+  const botFence = useBotFence(language, code, closed, codeBlock);
+  if (botFence) return botFence;
   const calendarEvent = diagram === undefined && closed ? parseCalendarFence(language, code) : null;
   if (calendarEvent) return <CalendarCard event={calendarEvent} />;
   if (diagram === undefined && closed) {

@@ -7,14 +7,13 @@
     "./calendar-card": "./src/calendar-card.tsx",
     "./calendar-event": "./src/calendar-event.ts",
     "./daily-schedule": "./src/daily-schedule.ts",
-    "./daily-schedule-card.web": "./src/daily-schedule-card.web.tsx",
     "./message-feed": "./src/message-feed.ts",
     "./message-feed-card.web": "./src/message-feed-card.web.tsx",
-    "./parallax-card.web": "./src/parallax-card.web.tsx",
+    "./interactive-card": "./src/interactive-card/contract.ts",
+    "./interactive-card.web": "./src/interactive-card/card.web.tsx",
     "./agent-card": "./src/agent-card.ts",
     "./agent-cards.web": "./src/agent-cards.web.tsx",
     "./agents-roster": "./src/agents-roster.ts",
-    "./agents-roster-card.web": "./src/agents-roster-card.web.tsx",
     "./voice-settings": "./src/settings/voice-settings.ts",
     "./model-fields": "./src/settings/model-fields.ts",
     "./scoped-save": "./src/use-scoped-save.ts",
@@ -54,7 +53,8 @@
     "remark-gfm": "4.0.1",
     "remark-math": "6.0.0",
     "remark-parse": "11.0.0",
-    "unified": "11.0.5"
+    "unified": "11.0.5",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "@ronradtke/react-native-markdown-display": "9.0.3",

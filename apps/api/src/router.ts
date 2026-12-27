@@ -55,7 +55,7 @@ import type {
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
 import type { Auth } from "@rakazo/auth";
 import type { LabFeature, ModelCredential, NavLink } from "@rakazo/contracts";
-import type { BoardEvents, PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { BoardEvents, InteractiveCardStore, PrismaClient, ThreadEvents } from "@rakazo/db";
 import type { BillingService } from "./billing/billing.js";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";
@@ -73,6 +73,7 @@ import { botsRoutes } from "./routes/bots.js";
 import { browserSyncRoutes } from "./routes/browser-sync.js";
 import { calendarRoutes } from "./routes/calendar.js";
 import { capabilitiesRoutes } from "./routes/capabilities.js";
+import { cardsRoutes } from "./routes/cards.js";
 import { cloudAccountRoutes } from "./routes/cloud-accounts.js";
 import { collectionsRoutes } from "./routes/collections.js";
 import { computerRoutes } from "./routes/computer.js";
@@ -146,6 +147,16 @@ export interface RouterDeps {
   organizationLoginBrowser?: {
     launch: ProtectedBrowserLauncher;
     encryption: EncryptedSecretStore;
+  };
+  /** Optional interactive card seams for tests; defaults to the database store and env endpoint. */
+  cards?: {
+    store?: InteractiveCardStore;
+    saEndpoint?: string | null;
+    saFetch?: typeof fetch;
+    saSecret?: string;
+    now?: () => Date;
+    newId?: () => string;
+    newIdempotencyKey?: () => string;
   };
   oauthLogins: PiOAuthLogins<ModelCredential>;
   /** Live Codex catalog seam; defaults to the shared per-process cache. */
@@ -232,6 +243,8 @@ export interface RouterDeps {
     apiUrl?: string;
     privacyPolicyUrl?: string;
     screenProxySecret: string;
+    /** Public HTTPS endpoint for isolated sa browser work. Absent disables every isolated route. */
+    saIsolatedEndpoint?: string;
     /** Keys the hash that names an invited address in the security log, so it can't be guessed. */
     invitationRecipientKey: string;
     sandboxProvider: string;
@@ -272,6 +285,7 @@ export function createRouter(deps: RouterDeps) {
     ...botsRoutes(ctx),
     ...botAvatarRoutes(ctx),
     ...threadsRoutes(ctx),
+    ...cardsRoutes(ctx),
     ...browserSyncRoutes(ctx),
     ...computerRoutes(ctx),
     ...computerProviderRoutes(ctx),
@@ -326,6 +340,7 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     apiUrl: env.apiUrl,
     privacyPolicyUrl: env.privacyPolicyUrl,
     screenProxySecret: env.screenProxySecret,
+    saIsolatedEndpoint: env.saIsolatedEndpoint,
     invitationRecipientKey: createHmac("sha256", env.authSecret)
       .update("organization-invitation-recipient")
       .digest("hex"),

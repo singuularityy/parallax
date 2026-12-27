@@ -260,32 +260,27 @@ sandbox, and nothing limits how much GPU memory or time one computer takes from 
 from other GPU software on the host. Enable it only when you trust every bot on the deployment
 with that.
 
-## Browser proxy
+## Saudi-routed browser proxy
 
-Some public sites refuse connections from datacenter addresses. With
-`SANDBOX_COMPUTER_BROWSER_PROXY_PAC_URL` the bot browser sends selected sites through an HTTP
-proxy you run, and every other site connects directly as before (Docker sandboxes only). The
-value is a [proxy auto-config](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_PAC_file)
-(PAC) script: an absolute `http://` or `https://` URL the browser downloads it from, or the whole
-script as a base64 `data:` URL of at most 64 KiB, for example:
+Set `SA_BROWSER_PROXY_URL` to an unauthenticated HTTP or HTTPS forward proxy with Saudi egress:
 
-```sh
-pac='function FindProxyForURL(url, host) {
-  if (dnsDomainIs(host, ".example.com")) return "PROXY proxy.example.net:3128";
-  return "DIRECT";
-}'
-echo "SANDBOX_COMPUTER_BROWSER_PROXY_PAC_URL=data:application/x-ns-proxy-autoconfig;base64,$(printf '%s' "$pac" | base64 | tr -d '\n')"
+```env
+SA_BROWSER_PROXY_URL=http://your-sa-proxy.example:3128
 ```
 
-The supervisor refuses to start with any other kind of value, or one containing spaces. It hands
-the value to every computer, whose browser starts with `--proxy-pac-url`; page reading and the
-bot's browser actions use that same browser, so they follow the script too. Programs the bot
-runs in its terminal do not. Unset, nothing changes.
+The Docker computer Compose stacks require this value. The supervisor turns it into one shared
+PAC rule for every computer; the rule sends every browser request through that proxy and has no
+`DIRECT` fallback. Loopback and Docker-host endpoints are rejected. The proxy must be a separate,
+restricted endpoint reachable from the isolated computer networks, not an anonymous open proxy.
+Because clients do not authenticate to this proxy, firewall or network policy must allow requests
+only from the isolated computer networks.
+Do not point it at the application host, a Docker gateway, or a `127.0.0.1` listener.
 
-Under restricted egress the computer reaches only public addresses, so the PAC URL and the
-proxy must be on public addresses as well; a proxy on the Docker host or the LAN is blocked.
-Recreate the supervisor after a change; each computer picks it up on its next start, which
-replaces it. The home and saved browser profiles are kept.
+This setting applies equally to browser tools used by all agents, including core and atlas-cluster,
+because they share the same run executor and computer provider. It covers browser traffic only;
+commands run in the computer terminal do not use this proxy. The supervisor injects the PAC into
+each new computer. Restarting a computer applies a changed value while keeping its home and saved
+browser profile.
 
 ## Time zone and language
 
