@@ -276,15 +276,26 @@ describe("graphical computer spec", () => {
     const tlsScript = Buffer.from(tlsPac.slice(tlsPac.indexOf(",") + 1), "base64").toString();
     expect(tlsScript).toContain('return "HTTPS proxy.example.test:443"');
 
+    const ipv6Pac = resolveSaBrowserProxyPacUrl("http://[2001:db8::1]:3128");
+    if (!ipv6Pac) throw new Error("expected a PAC URL");
+    const ipv6Script = Buffer.from(ipv6Pac.slice(ipv6Pac.indexOf(",") + 1), "base64").toString();
+    expect(ipv6Script).toContain('return "PROXY [2001:db8::1]:3128"');
+    expect(ipv6Script).not.toContain("DIRECT");
+
     for (const value of [
       "proxy.example.test:3128",
       "ftp://proxy.example.test:3128",
       "http://user:pass@proxy.example.test:3128",
       "http://proxy.example.test:3128/path",
       "http://localhost:3128",
+      "http://localhost.:3128",
       "http://127.0.0.1:3128",
       "http://[::1]:3128",
+      "http://[::ffff:127.0.0.1]:3128",
       "http://host.docker.internal:3128",
+      "http://proxy_bad.example.test:3128",
+      "http://proxy.example.test:0",
+      "http://proxy.example.test:99999",
     ])
       expect(() => resolveSaBrowserProxyPacUrl(value)).toThrow(/SA_BROWSER_PROXY_URL/);
   });
