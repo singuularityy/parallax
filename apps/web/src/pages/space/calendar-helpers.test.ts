@@ -53,11 +53,11 @@ describe("calendar-helpers", () => {
   });
 
   it("extracts URLs, formats duration, and maps entries to CalendarCard data", () => {
-    i18n.loadAndActivate({ locale: "ar", messages: {} });
+    i18n.loadAndActivate({ locale: "en", messages: {} });
     const entry = makeEntry({});
     expect(extractEntryUrl(entry.notes)).toBe("https://meet.google.com/abc-defg-hij");
-    expect(formatEntryDuration(entry)).toBe("ساعتان");
-    expect(formatEntryDuration(makeEntry({ allDay: true }))).toBe("طوال اليوم");
+    expect(formatEntryDuration(entry, i18n)).toBe("2 hr");
+    expect(formatEntryDuration(makeEntry({ allDay: true }), i18n)).toBe("All day");
     expect(calendarEntryColor(makeEntry({ source: "meeting" }))).toBe("#60a5fa");
     expect(calendarEntryColor(makeEntry({ source: "routine" }))).toBe("#8b5cf6");
     expect(calendarEntryColor(makeEntry({ source: "collection" }))).toBe("#2dd4bf");
@@ -65,8 +65,20 @@ describe("calendar-helpers", () => {
     const card = toCalendarCardEvent(entry, i18n, "Polaris");
     expect(card.title).toBe("Funding");
     expect(card.description).toBe("Review deck");
-    expect(card.duration).toBe("ساعتان");
+    expect(card.duration).toBe("2 hr");
+    expect(card.label).toBe("Entry");
     expect(card.location_url).toBe("https://meet.google.com/abc-defg-hij");
     expect(card.agents).toEqual(["Polaris"]);
+
+    const allDayCard = toCalendarCardEvent(makeEntry({ allDay: true }), i18n, "Polaris", {
+      allDay: "Todo el día",
+      entry: "Evento",
+    });
+    expect(allDayCard.time_range).toBe("Todo el día");
+    expect(allDayCard.duration).toBeUndefined();
+    expect(allDayCard.label).toBe("Evento");
+
+    i18n.loadAndActivate({ locale: "ar", messages: {} });
+    expect(formatEntryDuration(entry, i18n)).toBe("2 س");
   });
 });
