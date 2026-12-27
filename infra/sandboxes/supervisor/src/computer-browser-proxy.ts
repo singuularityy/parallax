@@ -9,6 +9,10 @@ const BROWSER_PROXY_PAC_PROTOCOLS: Record<string, true> = {
   "https:": true,
   "data:": true,
 };
+const SAFE_PROXY_HOSTNAME =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+const SAFE_PROXY_IPV6 = /^[0-9a-f:]+$/;
+const SAFE_PROXY_PORT = /^[1-9][0-9]{0,4}$/;
 
 export function resolveSaBrowserProxyPacUrl(
   value = process.env.SA_BROWSER_PROXY_URL,
@@ -45,14 +49,30 @@ export function resolveSaBrowserProxyPacUrl(
     hostname === "0.0.0.0" ||
     hostname === "::" ||
     (ipVersion === 4 && hostname.startsWith("127.")) ||
-    (ipVersion === 6 && hostname === "::1")
+    (ipVersion === 6 && (hostname === "::1" || hostname.startsWith("::ffff:")))
   )
     throw fail("loopback and Docker-host endpoints are not allowed");
 
-  const port = endpoint.port || (endpoint.protocol === "https:" ? "443" : "80");
-  const proxyHost = endpoint.port ? endpoint.host : `${endpoint.host}:${port}`;
+  // Reconstruct the PAC authority from allowlisted components so no raw URL characters reach JS.
+  const hostMatch =
+    ipVersion === 0
+      ? hostname.length <= 253
+        ? SAFE_PROXY_HOSTNAME.exec(hostname)
+        : null
+      : ipVersion === 6
+        ? SAFE_PROXY_IPV6.exec(hostname)
+        : [hostname];
+  if (!hostMatch || hostMatch[0] !== hostname)
+    throw fail("expected a valid hostname or IP address");
+  const rawPort = endpoint.port || (endpoint.protocol === "https:" ? "443" : "80");
+  const portMatch = SAFE_PROXY_PORT.exec(rawPort);
+  const portNumber = portMatch ? Number(portMatch[0]) : 0;
+  if (!portMatch || portNumber < 1 || portNumber > 65535)
+    throw fail("expected a port between 1 and 65535");
+
+  const safeHost = ipVersion === 6 ? `[${hostMatch[0]}]` : hostMatch[0];
   const directive = endpoint.protocol === "https:" ? "HTTPS" : "PROXY";
-  const script = `function FindProxyForURL() { return ${JSON.stringify(`${directive} ${proxyHost}`)}; }`;
+  const script = `function FindProxyForURL() { return "${directive} ${safeHost}:${portNumber}"; }`;
   return `data:application/x-ns-proxy-autoconfig;base64,${Buffer.from(script).toString("base64")}`;
 }
 
